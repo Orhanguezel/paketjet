@@ -8,7 +8,7 @@ Gercek secret degerleri komut icinde tutma. Dosyalari olusturup sonra editor ile
 ## 1. Template dosyalarini kopyala
 
 ```bash
-cd /home/orhan/Documents/Projeler/paketjet
+cd <proje-dizini>
 
 cp backend/.env.production.example backend/.env
 cp frontend/.env.production.example frontend/.env.local
@@ -54,7 +54,7 @@ code backend/.env frontend/.env.local admin_panel/.env
 ## 4. Backend hizli kontrol
 
 ```bash
-cd /home/orhan/Documents/Projeler/paketjet/backend
+cd <proje-dizini>/backend
 bun run build
 ```
 
@@ -69,7 +69,7 @@ curl https://api.paketjet.com/api/health
 ## 5. Frontend hizli kontrol
 
 ```bash
-cd /home/orhan/Documents/Projeler/paketjet/frontend
+cd <proje-dizini>/frontend
 bun run build
 ```
 
@@ -83,7 +83,7 @@ Kontrol:
 ## 6. Admin panel hizli kontrol
 
 ```bash
-cd /home/orhan/Documents/Projeler/paketjet/admin_panel
+cd <proje-dizini>/admin_panel
 bun run build
 ```
 
@@ -96,7 +96,7 @@ Kontrol:
 ## 7. Guvenlik son kontrol
 
 ```bash
-cd /home/orhan/Documents/Projeler/paketjet
+cd <proje-dizini>
 rg -n "AIza|sk-|GOCSPX|smtp|secret|password|token" backend/.env frontend/.env.local admin_panel/.env
 ```
 

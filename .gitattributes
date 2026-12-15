@@ -1,0 +1,20 @@
+# Teslim paketi: `git archive HEAD -o paketjet-teslim.zip` bu dosyalari icermez.
+# Kaynak git'te kalir; yalniz dahili calisma/ajan/kanit dosyalari paketten cikar.
+.claude/ export-ignore
+.codex/ export-ignore
+.vscode/ export-ignore
+.github/copilot-instructions.md export-ignore
+AGENTS.md export-ignore
+CLAUDE.md export-ignore
+YAPILACAKLAR.md export-ignore
+PAKETJET-OGRENILENLER.md export-ignore
+project.portfolio.json export-ignore
+output/ export-ignore
+scratch/ export-ignore
+docs/antigravity-*.md export-ignore
+docs/orkestra-sefi-rehberi.md export-ignore
+docs/*-codex-ceklisti.md export-ignore
+docs/remaining-work-plan.md export-ignore
+docs/cp22-plan.md export-ignore
+backend/scripts/operations-lola-dispatch.sh export-ignore
+backend/CLAUDE.md export-ignore

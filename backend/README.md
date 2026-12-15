@@ -4,8 +4,7 @@ Bu servis PaketJet projesinin backend API katmanidir.
 
 Gelistirme kurallari icin:
 
-- [BACKEND_RULES.md](/home/orhan/Documents/Projeler/paketjet/backend/BACKEND_RULES.md)
-- [CLAUDE.md](/home/orhan/Documents/Projeler/paketjet/backend/CLAUDE.md)
+- [BACKEND_RULES.md](BACKEND_RULES.md)
 
 Temel yapi:
 

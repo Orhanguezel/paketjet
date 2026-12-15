@@ -81,7 +81,8 @@ function requiredSeedPassword(key: string): string {
 }
 
 function getAdminVars() {
-  const email = (process.env.ADMIN_EMAIL || 'orhanguzell@gmail.com').trim();
+  const email = (process.env.ADMIN_EMAIL ?? '').trim();
+  if (!email) throw new Error('Seed requires ADMIN_EMAIL');
   const id = (process.env.ADMIN_ID || '4f618a8d-6fdb-498c-898a-395d368b2193').trim();
   const plainPassword = requiredSeedPassword('ADMIN_PASSWORD');
   const passwordHash = bcrypt.hashSync(plainPassword, 12);
