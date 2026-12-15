@@ -38,6 +38,7 @@ export const ROUTES = {
     profil:        "/panel/profil",
     degerlendirmelerim: '/panel/degerlendirmelerim',
     gelistirici:   "/panel/gelistirici",
+    hesapSilme:    "/panel/hesap-silme",
 
   },
 
@@ -62,6 +63,7 @@ export const ROUTES = {
     mesafeliSatis: "/mesafeli-satis-sozlesmesi",
     iptalIade: "/iptal-ve-iade-kosullari",
     gelistiriciler: "/gelistiriciler",
+    hesapSilme: "/hesap-silme",
     blog: "/blog",
     rota: (slug: string) => `/rota/${slug}`,
     uye: (id: string) => `/uyeler/${encodeURIComponent(id)}`,

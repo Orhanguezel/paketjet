@@ -218,11 +218,14 @@ describe("shopier refunds", () => {
     await webhook({ id: orderId, lineItems: [{ productId }] });
     const contact = () => app.inject({ method: "GET", url: `/api/ilanlar/${ilanId}/iletisim`, headers: authHeaders(user.token) });
     expect((await contact()).statusCode).toBe(200);
+    const purchases = () => app.inject({ method: 'GET', url: '/api/satin-aldiklarim', headers: authHeaders(user.token) });
+    expect((await purchases()).json().data.some((row: { ilan_id: string }) => row.ilan_id === ilanId)).toBe(true);
     const refundId = `RP-${productId}`;
     refunds.set(refundId, { id: refundId, status: "succeeded", orderId, total: pay.amount.toFixed(2), currency: "TRY", type: "full" });
     expect((await webhook({ id: refundId }, undefined, "refund.updated")).statusCode).toBe(200);
     expect((await state(user.token, pay.conversationId)).state).toBe("refunded");
     expect((await contact()).statusCode).not.toBe(200);
+    expect((await purchases()).json().data.some((row: { ilan_id: string }) => row.ilan_id === ilanId)).toBe(false);
   });
 
   it("partial or failed refunds go to admin review without revoking anything", async () => {

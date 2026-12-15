@@ -46,6 +46,7 @@ export {
 // ==============
 
 export {
+  useAdminCreateAdministratorMutation,
   useAdminListQuery,
   useAdminGetQuery,
   useAdminUpdateUserMutation,
@@ -195,3 +196,4 @@ export {useManagedRecordQuery,useManagedContentQuery,useSaveManagedContentMutati
 
 export {useContentRevisionsQuery,useListingHistoryQuery} from './endpoints/admin/content-management-endpoints';
 export { useListIdentityDocumentsQuery, useReviewIdentityDocumentMutation } from '@/integrations/endpoints/admin/identity-admin-endpoints';
+export { useListAccountDeletionsQuery, useGetAccountDeletionQuery, useFulfillAccountDeletionMutation, useRejectAccountDeletionMutation } from '@/integrations/endpoints/admin/account-deletion-admin-endpoints';

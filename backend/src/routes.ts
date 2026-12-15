@@ -8,6 +8,7 @@ import { requireAdmin } from '@/common/middleware/roles';
 
 // ── Public modüller ──────────────────────────────────────────────────────────
 import { registerAuth, registerUserAdmin } from '@/modules/auth';
+import { registerMobileAuth } from '@/modules/auth/mobile.routes';
 import { registerStorage, registerStorageAdmin } from '@/modules/storage';
 import { registerProfiles } from '@/modules/profiles';
 import { registerIdentity, registerIdentityAdmin } from '@/modules/identity';
@@ -37,6 +38,7 @@ import { registerCarrierAgreements, registerCarrierAgreementsAdmin } from '@/mod
 import { registerBookingMessages } from '@/modules/booking-messages';
 import { registerDisputes, registerDisputesAdmin } from '@/modules/disputes';
 import { registerPurchases, registerPurchasesAdmin } from '@/modules/purchases';
+import { registerAccountDeletion, registerAccountDeletionAdmin } from '@/modules/accountDeletion';
 
 import { registerEmailTemplatesAdmin } from '@/modules/emailTemplates/admin.routes';
 import { registerReportsAdmin } from '@/modules/reports';
@@ -44,6 +46,7 @@ import { registerReportsAdmin } from '@/modules/reports';
 const PUBLIC_ROUTE_REGISTRARS = [
   registerLocations,
   registerAuth,
+  registerMobileAuth,
   registerHealth,
   registerStorage,
   registerProfiles,
@@ -70,6 +73,7 @@ const PUBLIC_ROUTE_REGISTRARS = [
   registerBookingMessages,
   registerDisputes,
   registerPurchases,
+  registerAccountDeletion,
 ] as const;
 
 const ADMIN_ROUTE_REGISTRARS = [
@@ -96,6 +100,7 @@ const ADMIN_ROUTE_REGISTRARS = [
   registerDisputesAdmin,
   registerPurchasesAdmin,
   registerIdentityAdmin,
+  registerAccountDeletionAdmin,
 ] as const;
 
 // ── Public route kayıtları ───────────────────────────────────────────────────

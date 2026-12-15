@@ -16,11 +16,13 @@ export function parseNotificationListParams(query: Record<string, string>) {
     is_read = ["1", "true", "yes"].includes(String(query.is_read).toLowerCase());
   }
 
+  const limit = Math.max(1, Math.min(Number(query.limit) || 50, 200));
+  const page = Math.max(1, Math.trunc(Number(query.page) || 1));
   return {
     is_read,
     type: query.type,
-    limit: Math.min(Number(query.limit) || 50, 200),
-    offset: Math.max(Number(query.offset) || 0, 0),
+    limit,
+    offset: query.offset === undefined ? (page - 1) * limit : Math.max(Number(query.offset) || 0, 0),
   } satisfies NotificationListParams;
 }
 

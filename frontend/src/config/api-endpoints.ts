@@ -18,6 +18,10 @@ export const API = {
     resetPassword:  "/api/auth/password-reset/confirm",
   },
 
+  account: {
+    deletionRequest: "/api/account/deletion-request",
+  },
+
   ilanlar: {
     list:   "/api/ilanlar",
     my:     "/api/ilanlar/my",

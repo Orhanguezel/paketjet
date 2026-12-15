@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { apiPatch } from "@/lib/api-client";
 import { API } from "@/config/api-endpoints";
+import Link from "next/link";
+import { ROUTES } from "@/config/routes";
 import ProfilePhoto from "./profile-photo";
 import PasswordForm from "./password-form";
 import IdentityDocuments from "./identity-front";
@@ -107,6 +109,12 @@ export default function ProfilPage() {
         </section>
         <PasswordForm />
       </div>
+      <p className="mt-8 text-sm text-muted">
+        Hesabını kapatmak mı istiyorsun?{" "}
+        <Link href={ROUTES.panel.hesapSilme} className="font-semibold text-danger underline">
+          Hesap silme talebi oluştur
+        </Link>
+      </p>
     </div>
   );
 }

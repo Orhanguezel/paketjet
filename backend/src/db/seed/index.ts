@@ -5,6 +5,7 @@ import mysql from 'mysql2/promise';
 import bcrypt from 'bcryptjs';
 import { env } from '@/core/env';
 import { cleanSql, splitStatements, logStep } from './utils';
+import { isRenewalMigration, renewalChecksum, repoEnsureRenewalLog, repoRecordRenewalMigration } from './renewal-migrations';
 
 // ESM için __dirname/__filename
 const __filename = fileURLToPath(import.meta.url);
@@ -194,6 +195,7 @@ async function runSqlFile(
     await conn.query(stmt);
   }
   logStep(`✅ ${name} bitti`);
+  return raw;
 }
 
 async function main() {
@@ -237,7 +239,12 @@ async function main() {
         logStep(`⏭️ ${f} atlandı (--only filtresi)`);
         continue;
       }
-      await runSqlFile(conn, abs, ADMIN, CUSTOMER, CARRIER, IYZICO);
+      const raw = await runSqlFile(conn, abs, ADMIN, CUSTOMER, CARRIER, IYZICO);
+      // Seed edilen DB yukseltilmis DB ile ayni kaydi tasir; renewal-migrate bunlari tekrar uygulamaz.
+      if (isRenewalMigration(f)) {
+        await repoEnsureRenewalLog(conn);
+        await repoRecordRenewalMigration(conn, f, renewalChecksum(raw));
+      }
     }
     logStep('🎉 Seed tamamlandı.');
   } finally {

@@ -209,6 +209,7 @@ export const tags = [
   'Carrier',
   'Carriers',
   'Identity',
+  'AccountDeletion',
   'PaymentSettings',
 ] as const;
 

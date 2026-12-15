@@ -1,5 +1,6 @@
 import {afterAll,describe,it,expect} from 'bun:test';
 import {randomUUID} from 'node:crypto';
+import {env} from '@/core/env';
 import {getTestApp,closeTestApp,registerAdminUser,authHeaders} from './setup';
 import {buyer,listing,declaration} from './purchase-fixtures';
 import {repoCreateIlanPayment} from '@/modules/purchases/listing-payment.repository';
@@ -30,6 +31,6 @@ describe('Commerce operations permissions and audit',()=>{
  it('cookie mutations reject untrusted origins without blocking server bearer requests',async()=>{
   const app=await getTestApp(),user=await buyer();
   expect((await app.inject({method:'POST',url:'/api/auth/logout',headers:{cookie:`access_token=${user.token}`,origin:'https://outside.example'}})).statusCode).toBe(403);
-  expect((await app.inject({method:'POST',url:'/api/auth/logout',headers:{cookie:`access_token=${user.token}`,origin:'http://localhost:3079'}})).statusCode).toBe(204);
+  expect((await app.inject({method:'POST',url:'/api/auth/logout',headers:{cookie:`access_token=${user.token}`,origin:env.FRONTEND_URL}})).statusCode).toBe(204);
  });
 });

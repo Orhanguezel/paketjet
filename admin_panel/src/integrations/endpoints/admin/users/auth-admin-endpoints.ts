@@ -1,6 +1,7 @@
 // src/integrations/endpoints/admin/users/auth-admin-endpoints.ts
 import { baseApi } from '@/integrations/base-api';
 import type {
+  AdminCreateAdministratorBody,
   AdminUserListQueryParams,
   AdminUserView,
   AdminUsersListParams,
@@ -20,6 +21,13 @@ import {
 
 export const authAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
+    adminCreateAdministrator: b.mutation<{ id: string }, AdminCreateAdministratorBody>({
+      query: (body) => ({ url: ADMIN_USERS_BASE, method: 'POST', body }),
+      invalidatesTags: (_result, error) => error ? [] : [
+        { type: 'AdminUsers', id: 'LIST' },
+        { type: 'UserRoles', id: 'LIST' },
+      ],
+    }),
     /** GET /users */
     adminList: b.query<AdminUserView[], AdminUsersListParams | undefined>({
       query: (params) => {
@@ -128,6 +136,7 @@ export const authAdminApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useAdminCreateAdministratorMutation,
   useAdminListQuery,
   useAdminGetQuery,
   useAdminUpdateUserMutation,

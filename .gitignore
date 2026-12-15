@@ -26,3 +26,11 @@ project.portfolio.private.json
 .playwright-cli/
 private-uploads/
 client_secret_*.json
+
+# Derleme ciktilari: TypeScript artimli derleme durumu ve mobil paketler
+*.tsbuildinfo
+*.apk
+*.aab
+
+# Kok raporlari/belgeler (yerel)
+docu/

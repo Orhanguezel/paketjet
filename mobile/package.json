@@ -1,0 +1,8 @@
+{
+  "name": "paketjet-mobile-workspace",
+  "private": true,
+  "workspaces": ["core", "client", "app"],
+  "scripts": {
+    "check": "bun run --filter @paketjet/mobile-core test && bun run --filter @paketjet/mobile-core typecheck && bun run --filter @paketjet/mobile-core check:provenance && bun run --filter @paketjet/mobile-client test && bun run --filter @paketjet/mobile-client typecheck && bun run --filter paketjet-mobile-preview test:config && bun run --filter paketjet-mobile-preview typecheck"
+  }
+}

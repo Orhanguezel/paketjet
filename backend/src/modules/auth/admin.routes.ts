@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { adminCreateAdministrator } from './admin-create.controller';
 import {
   adminListUsers,
   adminGetUser,
@@ -13,6 +14,7 @@ export async function registerUserAdmin(app: FastifyInstance) {
   const B = '/users';
 
   app.get(`${B}`, adminListUsers);
+  app.post(`${B}`, adminCreateAdministrator);
   app.get(`${B}/:id`, adminGetUser);
   app.patch(`${B}/:id`, adminUpdateUser);
   app.post(`${B}/:id/active`, adminSetUserActive);

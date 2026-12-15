@@ -19,7 +19,8 @@ export type AdminPermissionKey =
   | 'admin.pricing'
   | 'admin.payment_settings'
   | 'admin.disputes'
-  | 'admin.identity';
+  | 'admin.identity'
+  | 'admin.account_deletions';
 
 export type AdminNavKey =
   | 'support_tickets'
@@ -45,7 +46,8 @@ export type AdminNavKey =
   | 'pricing'
   | 'payment_settings'
   | 'disputes'
-  | 'identity';
+  | 'identity'
+  | 'account_deletions';
 
 const ADMIN_ONLY: PanelRole[] = ['admin'];
 
@@ -69,6 +71,7 @@ const ADMIN_PERMISSION_ROLE_MAP: Record<AdminPermissionKey, PanelRole[]> = {
   'admin.payment_settings': ADMIN_ONLY,
   'admin.disputes': ADMIN_ONLY,
   'admin.identity': ADMIN_ONLY,
+  'admin.account_deletions': ADMIN_ONLY,
 };
 
 export function canAccessAdminPermission(role: PanelRole, key: AdminPermissionKey): boolean {
@@ -95,6 +98,7 @@ const ADMIN_NAV_PERMISSION_MAP: Partial<Record<AdminNavKey, AdminPermissionKey>>
   pricing: 'admin.pricing',
   payment_settings: 'admin.payment_settings',
   identity: 'admin.identity',
+  account_deletions: 'admin.account_deletions',
 };
 
 export function getAdminNavRoles(key: AdminNavKey): PanelRole[] {
@@ -123,6 +127,7 @@ const ADMIN_PERMISSION_PATHS: Record<AdminPermissionKey, string[]> = {
   'admin.payment_settings': ['/admin/payment-settings'],
   'admin.disputes': ['/admin/disputes'],
   'admin.identity': ['/admin/identity'],
+  'admin.account_deletions': ['/admin/account-deletions'],
 };
 
 function stripQueryAndHash(pathname: string): string {

@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "PaketJet Önizleme",
+    "slug": "paketjet-mobile-preview",
+    "scheme": "paketjet-preview",
+    "version": "0.1.0",
+    "icon": "./assets/brand/icon.png",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "İlan, profil ve kimlik fotoğraflarını galerinizden seçmek için izin verin.",
+          "cameraPermission": "Kimlik fotoğrafınızı çekmek için kameranızı kullanmaya izin verin.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.paketjet.preview"
+    },
+    "android": {
+      "package": "com.paketjet.preview",
+      "edgeToEdgeEnabled": true,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/icon.png",
+        "backgroundColor": "#F8FAFC"
+      }
+    }
+  }
+}

@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Truck,
   Users,
+  UserX,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -83,6 +84,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
       { key: 'users', url: '/admin/users', icon: Users },
       { key: 'carriers', url: '/admin/carriers', icon: Users },
       { key: 'identity', url: '/admin/identity', icon: IdCard },
+      { key: 'account_deletions', url: '/admin/account-deletions', icon: UserX },
     ],
   },
   {
@@ -161,6 +163,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   users: 'Kullanıcılar',
   carriers: 'Taşıyıcılar',
   identity: 'Kimlik doğrulama',
+  account_deletions: 'Hesap silme talepleri',
 
   disputes: 'Anlaşmazlıklar',
   wallets: 'Eski TL arşivi',
