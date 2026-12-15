@@ -46,6 +46,23 @@ Komutlar ve kurulum: `README.md`. Testler: `backend: bun test src/test/`; `front
 - Geri dönüş: önceki sürümün `rollback-ecosystem.json` dosyasıyla aynı `delete` + `start`.
 - Canlı sürüm repoyla uyumlu olmalı: yayından sonra `REVISION` ile `git rev-parse` karşılaştırılır. Başkasının onay bekleyen işi varken yayın yapılmaz (paralel oturumlar).
 
+## Checkpoint geçmişi (arşiv)
+
+Durum: `[x]` tamam. CP-1…CP-20 hepsi tamamlandı; ayrıntılar git geçmişinde (`git log -- CLAUDE.md`). Pivot sonrası güncel iş `YAPILACAKLAR.md`'dedir.
+
+### CP-1 — Backend: `ilanlar/` modülü `[x]`
+
+Taşıyıcıların güzergâh/kapasite ilanı açtığı temel modül.
+
+- [x] `ilanlar/schema.ts` — `ilanlar` + `ilan_photos` tabloları
+- [x] `ilanlar/validation.ts` — `createIlanSchema`, `updateIlanSchema`, `searchIlansSchema`
+- [x] `ilanlar/repository.ts` — CRUD (+ `photo.repository.ts`, `page.repository.ts`)
+- [x] `ilanlar/controller.ts` + `router.ts` — public liste/detay, auth CRUD (+ `photo.controller.ts`, `page.controller.ts`)
+- [x] `ilanlar/admin.routes.ts` + `admin.controller.ts` — admin liste/durum/silme
+- [x] `routes.ts` entegrasyonu (`registerIlanlar`, `registerIlanlarAdmin`)
+
+Not: kapasite düşme/geri yükleme (`repoDeductCapacity`, `repoRestoreCapacity`) booking dönemine aittir; pivot sonrası booking kullanılmaz.
+
 ## Teslim
 
 Sahibine yalnız `git archive HEAD` çıktısı verilir (`.git` verilmez: geçmişte kişisel veri var). Pakete girmeyenler `.gitattributes`'tedir. Gizli bilgiler depoda tutulmaz; devralma listesi `README.md` sonundadır.
