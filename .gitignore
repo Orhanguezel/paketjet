@@ -34,3 +34,6 @@ client_secret_*.json
 
 # Kok raporlari/belgeler (yerel)
 docu/
+
+# Teslim paketi (git archive ciktisi)
+paketjet-teslim*.zip
