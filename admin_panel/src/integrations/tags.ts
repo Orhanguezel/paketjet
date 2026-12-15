@@ -208,6 +208,8 @@ export const tags = [
   'IlanPurchases',
   'Carrier',
   'Carriers',
+  'Identity',
+  'PaymentSettings',
 ] as const;
 
 export type tag = typeof tags[number];

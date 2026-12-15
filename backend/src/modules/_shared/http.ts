@@ -56,6 +56,13 @@ export function sendForbidden(reply: FastifyReply) {
   return reply.code(403).send({ error: { message: "forbidden" } });
 }
 
+/** MySQL 1451: silinmek istenen satıra başka tablolar bağlı (ör. ödeme kaydı). Drizzle hatayı `cause` içinde taşır. */
+export function isForeignKeyBlocked(err: unknown): boolean {
+  const e = err as { errno?: number; code?: string; cause?: { errno?: number; code?: string } } | null;
+  const c = e?.cause ?? e;
+  return c?.errno === 1451 || c?.code === "ER_ROW_IS_REFERENCED_2" || e?.errno === 1451;
+}
+
 export function sendNotFound(reply: FastifyReply) {
   return reply.code(404).send({ error: { message: "not_found" } });
 }
@@ -77,6 +84,10 @@ export function handleRouteError(
 ) {
   if (reply.sent) return reply;
   const typedErr = (typeof err === "object" && err !== null ? err : null) as ZodErrorLike | null;
+  const status = (err as { statusCode?: number } | null)?.statusCode;
+  if (status && [400, 401, 403, 404, 409, 413, 415, 503].includes(status)) {
+    return reply.code(status).send({ error: { message: typedErr?.message ?? 'request_failed' } });
+  }
   if (typedErr?.name === "ZodError") return sendValidationError(reply, typedErr.issues);
   if (typedErr?.message === "unauthorized") return sendUnauthorized(reply);
   return sendServerError(reply, req as RequestWithLogger, err, serverCode);

@@ -34,6 +34,7 @@ export type { RangeKey, TrendBucket, DashboardAnalyticsDto } from './dashboard-a
 
 export {
   boolLike,
+  queryBoolean,
   LOCALE_LIKE,
   UUID36,
   URL2000,
@@ -54,6 +55,7 @@ export {
   sendNotFound,
   sendServerError,
   handleRouteError,
+  isForeignKeyBlocked,
 } from './http';
 
 export { setContentRange } from './contentRange';
@@ -70,3 +72,4 @@ export {
 } from './cache';
 
 export { formatAdminUserRow } from './admin.helpers';
+export { sealSecret, openSecret } from './secret-box';

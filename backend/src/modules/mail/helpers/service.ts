@@ -1,17 +1,21 @@
 // src/modules/mail/helpers/service.ts
+import { createHash } from "node:crypto";
 import type { Transporter } from "nodemailer";
 import type { BookingMailInput, SendMailInput, WalletMailInput } from "../validation";
 import type { SmtpSettings } from "@/modules/siteSettings";
 import { z } from "zod";
+import { BRAND_LABEL } from "@/core/brand";
 
-const SITE_NAME = "PaketJet";
+const SITE_NAME = BRAND_LABEL;
 
 export function buildMailTransportSignature(cfg: SmtpSettings): string {
-  return [cfg.host ?? "", cfg.port ?? "", cfg.username ?? "", cfg.secure ? "1" : "0"].join("|");
+  // Sifre de imzaya girer (ozet olarak): panelden degisince eski baglanti yeniden kullanilmaz.
+  const pass = cfg.password ? createHash("sha256").update(cfg.password).digest("hex") : "";
+  return [cfg.host ?? "", cfg.port ?? "", cfg.username ?? "", cfg.secure ? "1" : "0", pass].join("|");
 }
 
 export function buildMailFromAddress(smtpCfg: SmtpSettings): string {
-  const fromEmail = smtpCfg.fromEmail || smtpCfg.username || "info@paketjet.net";
+  const fromEmail = smtpCfg.fromEmail || smtpCfg.username || "";
   return smtpCfg.fromName ? `${smtpCfg.fromName} <${fromEmail}>` : fromEmail;
 }
 

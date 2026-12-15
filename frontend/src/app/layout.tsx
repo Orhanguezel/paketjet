@@ -3,7 +3,11 @@ import { DM_Sans } from "next/font/google";
 import { ThemeProvider } from "@/providers/theme-provider";
 import "./globals.css";
 import { OrganizationSchema } from "@/components/JsonLd";
-import SplashLoader from "@/components/SplashLoader";
+import { getAnalyticsConfig } from "@/lib/analytics-config";
+import { AnalyticsHead, AnalyticsNoScript } from "@/components/analytics/Analytics";
+import CookieConsent from "@/components/analytics/CookieConsent";
+import { APP_NAME, withBrand } from "@/lib/app-name";
+
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -11,8 +15,8 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://paketjet.com";
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8078";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8078";
 
 async function fetchGlobalSeo() {
   try {
@@ -47,22 +51,24 @@ async function fetchIcons() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ seo, meta }, icons] = await Promise.all([fetchGlobalSeo(), fetchIcons()]);
+  const [{ seo, meta }, icons, analytics] = await Promise.all([fetchGlobalSeo(), fetchIcons(), getAnalyticsConfig()]);
+  // Search Console: admin panelindeki kod, yoksa GOOGLE_SITE_VERIFICATION env.
+  const googleVerification = analytics.googleVerification;
   const bingVerification = process.env.BING_VERIFICATION ?? "";
 
-  const siteName = seo?.site_name ?? "PaketJet";
-  const titleTemplate = seo?.title_template ?? "%s | PaketJet";
-  const titleDefault = meta?.title ?? seo?.title_default ?? "PaketJet — Hizli ve Guvenilir Kargo";
+  const siteName = seo?.site_name ?? APP_NAME;
+  const titleTemplate = seo?.title_template ?? withBrand("%s");
+  const titleDefault = meta?.title ?? seo?.title_default ?? withBrand("Güzergâh ve taşıyıcı ilanları", " — ");
   const description = meta?.description ?? seo?.description
-    ?? "PaketJet | Turkiye'nin P2P kargo pazaryeri. Guvenilir tasiyicilarla paketini hizli ve uygun fiyata gonder. 81 ilde binlerce aktif tasiyici seni bekliyor.";
+    ?? "Taşıyıcı güzergâhlarını keşfet, iletişim bilgilerine eriş ve doğrudan görüş. Güzergâhını ücretsiz ilan ver.";
   const keywords = meta?.keywords
     ? meta.keywords.split(",").map((k: string) => k.trim()).filter(Boolean)
-    : ["kargo", "paket takip", "tasiyicilik", "lojistik", "turkiye", "paketjet", "p2p kargo"];
-  const author = seo?.author ?? "PaketJet";
+    : ["kargo",  "tasiyicilik", "lojistik", "turkiye", "p2p kargo"];
+  const author = seo?.author ?? APP_NAME;
 
   const ogImages = seo?.open_graph?.images?.length
     ? seo.open_graph.images.map((img: string) => img.startsWith("/") ? `${SITE_URL}${img}` : img)
-    : [`${SITE_URL}/assets/og-default.png`];
+    : [`${SITE_URL}/opengraph-image`];
 
   const twitterCard = seo?.twitter?.card ?? "summary_large_image";
   const twitterSite = seo?.twitter?.site || undefined;
@@ -93,22 +99,11 @@ export async function generateMetadata(): Promise<Metadata> {
       card: twitterCard as "summary_large_image",
       ...(twitterSite && { site: twitterSite }),
     },
-    verification: bingVerification
-      ? { other: { "msvalidate.01": bingVerification } }
-      : undefined,
+    verification: {
+      ...(googleVerification && {google:googleVerification}),
+      ...(bingVerification && {other:{"msvalidate.01":bingVerification}}),
+    },
   };
-}
-
-async function fetchSplashVideos(): Promise<string[] | null> {
-  try {
-    const res = await fetch(`${API_URL}/api/site_settings/splash_videos`, { next: { revalidate: 300 } });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const val = data?.value;
-    if (Array.isArray(val)) return val;
-    if (typeof val === "string") { try { return JSON.parse(val); } catch { return null; } }
-    return null;
-  } catch { return null; }
 }
 
 export default async function RootLayout({
@@ -116,17 +111,20 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const splashVideos = await fetchSplashVideos();
-
+  const analytics = await getAnalyticsConfig();
+  const tracking = Boolean(analytics.gtmId || analytics.ga4Id);
   return (
     <html lang="tr" suppressHydrationWarning className={`${dmSans.variable} font-sans`}>
+      <head><AnalyticsHead {...analytics} /></head>
       <body suppressHydrationWarning>
+        <AnalyticsNoScript gtmId={analytics.gtmId} />
         <OrganizationSchema />
         <ThemeProvider>
-          <SplashLoader videos={splashVideos}>
+          <>
             {children}
-          </SplashLoader>
+          </>
         </ThemeProvider>
+        {tracking && <CookieConsent />}
       </body>
     </html>
   );

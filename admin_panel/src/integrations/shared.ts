@@ -230,6 +230,7 @@ export {
 
 export {
   ADMIN_CARRIERS_ACTIVE_ILAN_OPTIONS,
+  ADMIN_CARRIERS_IDENTITY_OPTIONS,
   ADMIN_CARRIERS_ACTIVE_OPTIONS,
   ADMIN_CARRIERS_DEFAULT_FILTERS,
   ADMIN_CARRIERS_RECENT_LIMIT,
@@ -238,6 +239,10 @@ export {
   type AdminCarriersFilters,
   type AdminCarriersHasIlanFilter,
   type CarrierDetail,
+  type CarrierIdentity,
+  type CarrierIdentityStatus,
+  type AdminCarrierIdentityFilterValue,
+  normalizeCarrierIdentity,
   type CarrierDetailBooking,
   type CarrierDetailBookingDto,
   type CarrierDetailDto,
@@ -258,6 +263,10 @@ export {
   formatAdminCarrierMoney,
   formatAdminCarrierRating,
   getAdminCarrierDisplayName,
+  buildCarrierIdentityReviewItem,
+  getAdminCarrierIdentityBadgeVariant,
+  getAdminCarrierIdentityKey,
+  type AdminCarrierIdentityKey,
   getAdminCarrierStatusKey,
   getAdminCarrierWalletStatusKey,
   normalizeCarrierDetail,
@@ -275,11 +284,11 @@ export {
   toView,
 } from '@/integrations/shared/email/index';
 
-export {
-  type ListingBrandCreatePayload,
-  type ListingBrandListParams,
-  type ListingBrandPatchPayload,
-  type ListingBrandView,
+export type {
+  ListingBrandCreatePayload,
+  ListingBrandListParams,
+  ListingBrandPatchPayload,
+  ListingBrandView,
 } from '@/integrations/shared/brand/index';
 
 export {
@@ -688,11 +697,11 @@ export {
   normalizeAdminUiCopy,
 } from '@/integrations/shared/admin-ui/index';
 
-export {
-  type KpiRow,
-  type LocationRow,
-  type ReportRole,
-  type UserPerformanceRow,
+export type {
+  KpiRow,
+  LocationRow,
+  ReportRole,
+  UserPerformanceRow,
 } from '@/integrations/shared/reports/index';
 
 export {
@@ -772,15 +781,15 @@ export {
   normalizeTelegramTemplateValue,
 } from '@/integrations/shared/telegram/index';
 
-export {
-  type CategoryCreatePayload,
-  type CategoryDto,
-  type CategoryListQueryParams,
-  type CategoryPublicListQueryParams,
-  type CategoryReorderItem,
-  type CategoryReorderPayload,
-  type CategorySetImagePayload,
-  type CategoryUpdatePayload,
+export type {
+  CategoryCreatePayload,
+  CategoryDto,
+  CategoryListQueryParams,
+  CategoryPublicListQueryParams,
+  CategoryReorderItem,
+  CategoryReorderPayload,
+  CategorySetImagePayload,
+  CategoryUpdatePayload,
 } from '@/integrations/shared/categories/index';
 
 export {
@@ -893,3 +902,7 @@ export {
   type PayTRSettings,
   type BankDetails,
 } from '@/integrations/shared/payment-settings';
+export * from '@/integrations/shared/commerce';
+export * from '@/integrations/shared/payment-display';
+export { IDENTITY_ADMIN_BASE, type IdentitySide, type IdentityStatus, type IdentityListItem } from '@/integrations/shared/identity';
+export * from '@/integrations/shared/content-management';

@@ -1,7 +1,9 @@
 /**
  * JSON-LD Schema bileşenleri — GEO/SEO
- * Layout ve sayfa seviyesinde kullanılır
+ * Kurum bilgisi (ad, logo, iletişim, sosyal profiller) admin ayarlarından gelir: getBrand().
+ * Varlıklar @id ile birbirine bağlanır (#organization, #website); sayfa şemaları bunlara referans verir.
  */
+import { getBrand } from "@/lib/brand";
 
 type JsonLdProps = { data: Record<string, unknown> };
 
@@ -9,85 +11,72 @@ export function JsonLd({ data }: JsonLdProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://paketjet.com";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+const abs = (u: string) => (u.startsWith("/") ? `${SITE_URL}${u}` : u);
+const ORG = { "@id": `${SITE_URL}/#organization` };
+const WEBSITE = { "@id": `${SITE_URL}/#website` };
 
-/** Site geneli — root layout'a eklenecek */
-export function OrganizationSchema() {
+/** Site geneli — root layout */
+export async function OrganizationSchema() {
+  const b = await getBrand();
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
         "@type": "Organization",
-        name: "PaketJet",
+        ...ORG,
+        name: b.name,
         url: SITE_URL,
-        logo: `${SITE_URL}/uploads/media/logo/logo-512x512.png`,
-        description:
-          "Türkiye'nin P2P kargo pazaryeri. Göndericiler ücretsiz ilan açar, taşıyıcılar ilan sahibinin iletişim bilgilerine erişir.",
-        foundingDate: "2024",
-        email: "info@paketjet.net",
-        areaServed: { "@type": "Country", name: "Turkey" },
-        sameAs: [
-          "https://www.instagram.com/paketjet",
-          "https://www.facebook.com/paketjet",
-          "https://www.linkedin.com/company/paketjet",
-          "https://www.youtube.com/@paketjet",
-          "https://x.com/paketjet",
-        ],
+        ...(b.logo && { logo: { "@type": "ImageObject", url: b.logo, width: 512, height: 512 } }),
+        ...(b.description && { description: b.description }),
+        ...(b.sameAs.length && { sameAs: b.sameAs }),
+        areaServed: { "@type": "Country", name: "Türkiye" },
+        ...((b.email || b.phone) && {
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            availableLanguage: ["Turkish"],
+            areaServed: "TR",
+            ...(b.email && { email: b.email }),
+            ...(b.phone && { telephone: b.phone }),
+          },
+        }),
       }}
     />
   );
 }
 
-/** Anasayfa — WebSite + SearchAction */
-export function WebSiteSchema() {
+/** Anasayfa — WebSite + site içi arama */
+export async function WebSiteSchema() {
+  const b = await getBrand();
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
         "@type": "WebSite",
-        name: "PaketJet",
+        ...WEBSITE,
+        name: b.name,
         url: SITE_URL,
-        inLanguage: "tr",
-        description: "Türkiye'nin P2P kargo pazaryeri",
+        inLanguage: "tr-TR",
+        publisher: ORG,
+        ...(b.description && { description: b.description }),
         potentialAction: {
           "@type": "SearchAction",
-          target: `${SITE_URL}/ilanlar?from={search_term_string}`,
-          "query-input": "required name=search_term_string",
+          target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/ilanlar?from_city={from_city}` },
+          "query-input": "required name=from_city",
         },
       }}
     />
   );
 }
 
-/** Anasayfa — Service */
-export function ServiceSchema() {
-  return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "Service",
-        name: "PaketJet P2P Kargo Hizmeti",
-        description:
-          "Şehirler arası gönderi taleplerini taşıyıcılarla buluşturan P2P kargo pazaryeri. Göndericiler ücretsiz ilan açar, taşıyıcılar iletişim erişimi satın alır.",
-        provider: { "@type": "Organization", name: "PaketJet", url: SITE_URL },
-        serviceType: "P2P Kargo Pazaryeri",
-        areaServed: { "@type": "Country", name: "Turkey" },
-      }}
-    />
-  );
-}
-
-/** SSS / Destek — FAQPage */
-export function FAQPageSchema({
-  items,
-}: {
-  items: { question: string; answer: string }[];
-}) {
+/** SSS — FAQPage */
+export function FAQPageSchema({ items }: { items: { question: string; answer: string }[] }) {
   return (
     <JsonLd
       data={{
@@ -96,127 +85,92 @@ export function FAQPageSchema({
         mainEntity: items.map((item) => ({
           "@type": "Question",
           name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
         })),
       }}
     />
   );
 }
 
-/** İletişim — ContactPoint */
-export function ContactPointSchema({
-  phone,
-  email,
-}: {
-  phone?: string;
-  email?: string;
-}) {
-  return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        name: "PaketJet",
-        url: SITE_URL,
-        contactPoint: {
-          "@type": "ContactPoint",
-          contactType: "customer service",
-          availableLanguage: "Turkish",
-          ...(phone && { telephone: phone }),
-          ...(email && { email }),
-        },
-      }}
-    />
-  );
-}
-
-/** İlan detay — Offer */
-export function OfferSchema({
-  title,
+/** Kurumsal sayfalar — AboutPage / ContactPage / CollectionPage / WebPage */
+export function WebPageSchema({
+  type = "WebPage",
+  name,
   description,
-  price,
-  currency,
-  fromCity,
-  toCity,
   url,
+  dateModified,
 }: {
-  title: string;
+  type?: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage" | "FAQPage";
+  name: string;
   description?: string;
-  price: number;
-  currency?: string;
-  fromCity: string;
-  toCity: string;
   url: string;
+  dateModified?: string;
 }) {
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
-        "@type": "Offer",
-        name: title,
+        "@type": type,
+        name,
         ...(description && { description }),
-        price,
-        priceCurrency: currency ?? "TRY",
-        availability: "https://schema.org/InStock",
-        url: url.startsWith("/") ? `${SITE_URL}${url}` : url,
-        seller: { "@type": "Organization", name: "PaketJet" },
-        areaServed: [
-          { "@type": "City", name: fromCity },
-          { "@type": "City", name: toCity },
-        ],
+        url: abs(url),
+        inLanguage: "tr-TR",
+        isPartOf: WEBSITE,
+        about: ORG,
+        publisher: ORG,
+        ...(dateModified && { dateModified }),
       }}
     />
   );
 }
 
-/** Anasayfa — HowTo (Nasıl Çalışır) + speakable */
-export function HowToSchema() {
+/** İletişim — ContactPage + kurumun iletişim noktası */
+export async function ContactPointSchema({ phone, email }: { phone?: string; email?: string }) {
+  const b = await getBrand();
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
-        "@type": "HowTo",
-        name: "PaketJet ile Kargo Nasıl Gönderilir?",
-        description:
-          "PaketJet P2P kargo pazaryerinde 3 adımda kargo gönderme süreci.",
-        totalTime: "PT5M",
-        step: [
-          {
-            "@type": "HowToStep",
-            position: 1,
-            name: "Rota Ara",
-            text: "Gideceğin şehri, tarihi ve ağırlığı gir. Sana uygun taşıyıcıları listeleyelim.",
-            url: `${SITE_URL}/ilanlar`,
+        "@type": "ContactPage",
+        url: `${SITE_URL}/iletisim`,
+        inLanguage: "tr-TR",
+        isPartOf: WEBSITE,
+        mainEntity: {
+          "@type": "Organization",
+          ...ORG,
+          name: b.name,
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            availableLanguage: ["Turkish"],
+            areaServed: "TR",
+            ...((phone ?? b.phone) && { telephone: phone ?? b.phone }),
+            ...((email ?? b.email) && { email: email ?? b.email }),
           },
-          {
-            "@type": "HowToStep",
-            position: 2,
-            name: "Taşıyıcı Seç",
-            text: "Fiyat, araç tipi ve taşıyıcı puanına göre en iyi seçimi yap.",
-            url: `${SITE_URL}/ilanlar`,
-          },
-          {
-            "@type": "HowToStep",
-            position: 3,
-            name: "Paketini Gönder",
-            text: "Rezervasyonunu onayla, taşıyıcıyla buluş, kargoyu teslim et.",
-            url: `${SITE_URL}/ilan-ver`,
-          },
-        ],
-        speakable: {
-          "@type": "SpeakableSpecification",
-          cssSelector: ["h1", "h2", ".hero-subtitle"],
         },
       }}
     />
   );
 }
 
-/** Blog / rota icerikleri — Article */
-export function ArticleSchema({
+/** Liste sayfaları — ItemList (ilanlar, blog) */
+export function ItemListSchema({ name, items }: { name: string; items: { name: string; url: string }[] }) {
+  if (!items.length) return null;
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name,
+        numberOfItems: items.length,
+        itemListElement: items.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.name, url: abs(item.url) })),
+      }}
+    />
+  );
+}
+
+/** Blog / rota içerikleri — Article (yazar: editör ekibi, yayıncı: kurum) */
+export async function ArticleSchema({
   headline,
   description,
   url,
@@ -224,6 +178,9 @@ export function ArticleSchema({
   modifiedTime,
   image,
   section,
+  authorName,
+  wordCount,
+  citations,
 }: {
   headline: string;
   description: string;
@@ -232,7 +189,11 @@ export function ArticleSchema({
   modifiedTime: string;
   image?: string;
   section?: string;
+  authorName?: string;
+  wordCount?: number;
+  citations?: string[];
 }) {
+  const b = await getBrand();
   return (
     <JsonLd
       data={{
@@ -243,33 +204,21 @@ export function ArticleSchema({
         datePublished: publishedTime,
         dateModified: modifiedTime,
         ...(section && { articleSection: section }),
-        ...(image && { image: image.startsWith("/") ? `${SITE_URL}${image}` : image }),
-        mainEntityOfPage: url.startsWith("/") ? `${SITE_URL}${url}` : url,
-        author: {
-          "@type": "Organization",
-          name: "PaketJet",
-          url: SITE_URL,
-        },
-        publisher: {
-          "@type": "Organization",
-          name: "PaketJet",
-          url: SITE_URL,
-          logo: {
-            "@type": "ImageObject",
-            url: `${SITE_URL}/uploads/media/logo/logo-512x512.png`,
-          },
-        },
+        ...(wordCount && { wordCount }),
+        ...(citations?.length && { citation: citations }),
+        image: image ? abs(image) : `${SITE_URL}/og?title=${encodeURIComponent(headline)}`,
+        inLanguage: "tr-TR",
+        mainEntityOfPage: abs(url),
+        isPartOf: WEBSITE,
+        author: authorName ? { "@type": "Organization", name: authorName, parentOrganization: ORG, url: `${SITE_URL}/hakkimizda` } : ORG,
+        publisher: { "@type": "Organization", ...ORG, name: b.name, ...(b.logo && { logo: { "@type": "ImageObject", url: b.logo } }) },
       }}
     />
   );
 }
 
 /** Tüm sayfalar — BreadcrumbList */
-export function BreadcrumbSchema({
-  items,
-}: {
-  items: { name: string; url?: string }[];
-}) {
+export function BreadcrumbSchema({ items }: { items: { name: string; url?: string }[] }) {
   return (
     <JsonLd
       data={{
@@ -279,7 +228,7 @@ export function BreadcrumbSchema({
           "@type": "ListItem",
           position: i + 1,
           name: item.name,
-          ...(item.url && { item: item.url.startsWith("/") ? `${SITE_URL}${item.url}` : item.url }),
+          ...(item.url && { item: abs(item.url) }),
         })),
       }}
     />

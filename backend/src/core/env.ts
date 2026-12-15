@@ -31,6 +31,7 @@ export const env = {
   // Storage
   STORAGE_DRIVER,
   LOCAL_STORAGE_ROOT: process.env.LOCAL_STORAGE_ROOT || '',
+  PRIVATE_STORAGE_ROOT: process.env.PRIVATE_STORAGE_ROOT || '', // kimlik gibi hassas dosyalar; statik servis EDILMEZ
   LOCAL_STORAGE_BASE_URL: process.env.LOCAL_STORAGE_BASE_URL || '/uploads',
   STORAGE_CDN_PUBLIC_BASE: process.env.STORAGE_CDN_PUBLIC_BASE || '',
   STORAGE_PUBLIC_API_BASE: process.env.STORAGE_PUBLIC_API_BASE || '',
@@ -64,8 +65,10 @@ export const env = {
   },
 
   // Auth
-  JWT_SECRET: process.env.JWT_SECRET || "change-me",
-  COOKIE_SECRET: process.env.COOKIE_SECRET || "cookie-secret",
+  JWT_SECRET: process.env.JWT_SECRET || (() => { throw new Error("Missing required env: JWT_SECRET"); })(),
+  COOKIE_SECRET: process.env.COOKIE_SECRET || (() => { throw new Error("Missing required env: COOKIE_SECRET"); })(),
+  // DB'de sifreli saklanan gizli ayarlar (Shopier anahtarlari). 64 hex; fallback YOK.
+  SETTINGS_ENCRYPTION_KEY: process.env.SETTINGS_ENCRYPTION_KEY || (() => { throw new Error("Missing required env: SETTINGS_ENCRYPTION_KEY"); })(),
   ALLOW_TEMP_LOGIN: process.env.ALLOW_TEMP_LOGIN || '',
   TEMP_PASSWORD: process.env.TEMP_PASSWORD || '',
   AUTH_ADMIN_EMAILS: process.env.AUTH_ADMIN_EMAILS || '',
@@ -81,21 +84,18 @@ export const env = {
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "",
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ?? "",
 
+  // Gorunen marka adi (e-posta, API belgesi, user-agent). Kodda marka yazmaz; yoksa notr metin.
+  APP_NAME: (process.env.APP_NAME ?? "").trim(),
+
   // URLs
   PUBLIC_URL: process.env.PUBLIC_URL || "http://localhost:8083",
   FRONTEND_URL,
 
-  // İyzico
-  IYZICO_API_KEY:          process.env.IYZICO_API_KEY          || "",
-  IYZICO_SECRET_KEY:       process.env.IYZICO_SECRET_KEY       || "",
-  IYZICO_BASE_URL:         process.env.IYZICO_BASE_URL         || "https://sandbox-api.iyzipay.com",
-  IYZICO_TEST_MODE:       parseEnvBool(process.env.IYZICO_TEST_MODE, true),
-
-  // PayTR
-  PAYTR_MERCHANT_ID:   process.env.PAYTR_MERCHANT_ID   || "",
-  PAYTR_MERCHANT_KEY:  process.env.PAYTR_MERCHANT_KEY  || "",
-  PAYTR_MERCHANT_SALT: process.env.PAYTR_MERCHANT_SALT || "",
-  PAYTR_TEST_MODE:     parseEnvBool(process.env.PAYTR_TEST_MODE, true),
+  // Shopier REST API — odeme basina tek kullanimlik urun + order.created webhook.
+  // Uc deger de yoksa Shopier kapali; varsayilan deger YOK.
+  SHOPIER_PAT:               process.env.SHOPIER_PAT               || "",
+  SHOPIER_WEBHOOK_TOKEN:     process.env.SHOPIER_WEBHOOK_TOKEN     || "",
+  SHOPIER_PRODUCT_IMAGE_URL: process.env.SHOPIER_PRODUCT_IMAGE_URL || "",
 
   // SMTP
   SMTP_HOST: process.env.SMTP_HOST || "",

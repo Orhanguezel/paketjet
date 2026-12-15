@@ -1,3 +1,4 @@
+import type {LocationValue} from '@paketjet/locations';
 export type VehicleType = "van" | "truck" | "motorcycle" | "car" | "other";
 export type IlanStatus = "active" | "pending_approval" | "paused" | "sold" | "expired" | "removed" | "completed" | "cancelled";
 
@@ -6,6 +7,10 @@ export interface Ilan {
   id: string;
   slug?: string;
   user_id: string;
+  member_id?: string;
+  member_name?: string | null;
+  from_location?: LocationValue | null;
+  to_location?: LocationValue | null;
   from_city: string;
   to_city: string;
   from_district?: string | null;
@@ -41,7 +46,7 @@ export interface IlanPhoto {
 }
 
 export interface IlanListResponse {
-  data: Ilan[];
+  data: PublicIlan[];
   total: number;
   page: number;
   limit: number;
@@ -50,6 +55,8 @@ export interface IlanListResponse {
 export interface IlanSearchFilters {
   from_city?: string;
   to_city?: string;
+  from_province?: string;
+  to_province?: string;
   date?: string;
   vehicle_type?: VehicleType;
   page?: number;
@@ -57,12 +64,14 @@ export interface IlanSearchFilters {
 }
 
 export interface CreateIlanInput {
+  from_location?: LocationValue | null;
+  to_location?: LocationValue | null;
   from_city: string;
   to_city: string;
   from_district?: string;
   to_district?: string;
   departure_date: string;
-  arrival_date?: string;
+  arrival_date?: string | null;
   total_capacity_kg?: number;
   price_per_kg?: number;
   currency?: string;
@@ -71,7 +80,10 @@ export interface CreateIlanInput {
   title?: string;
   description?: string;
   contact_phone: string;
-  contact_email?: string;
+  contact_email?: string | null;
   contact_name?: string;
   contact_address?: string;
 }
+
+export type PublicIlan = Pick<Ilan, 'id'|'slug'|'member_id'|'member_name'|'from_location'|'to_location'|'from_city'|'to_city'|'from_district'|'to_district'|'departure_date'|'arrival_date'|'vehicle_type'|'title'|'description'|'status'|'created_at'|'updated_at'|'photos'|'contact_locked'>;
+export type OwnerIlan = Ilan;

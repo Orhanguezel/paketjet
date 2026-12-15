@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import { AdminDetailDrawer } from '@/components/admin/admin-detail-drawer';
+import EmailTemplateDetailClient from './_components/email-template-detail-client';
 import { Pencil, RefreshCcw, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -35,6 +36,10 @@ export default function EmailTemplatesPage() {
   const t = useAdminT('admin.emailTemplates');
   const [search, setSearch] = React.useState('');
   const [status, setStatus] = React.useState<StatusFilter>('all');
+  const [selectedTemplate, setSelectedTemplate] = React.useState<{ id: string; key: string } | null>(null);
+  const [templateDirty, setTemplateDirty] = React.useState(false);
+  const [closeRequested, setCloseRequested] = React.useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = React.useState<string | null>(null);
 
   const params = React.useMemo(
     () => ({
@@ -48,11 +53,13 @@ export default function EmailTemplatesPage() {
   const [deleteTemplate, deleteState] = useDeleteEmailTemplateAdminMutation();
 
   const rows = listQ.data ?? [];
+  const closeTemplate = () => { if (templateDirty) setCloseRequested(true); else { setSelectedTemplate(null); listQ.refetch(); } };
+  const discardTemplate = () => { setTemplateDirty(false); setCloseRequested(false); setSelectedTemplate(null); listQ.refetch(); };
 
   async function onDelete(id: string, key: string) {
-    if (!window.confirm(`${key} — ${t('list.actions.delete')}?`)) return;
     try {
       await deleteTemplate({ id }).unwrap();
+      setPendingDeleteId(null);
       toast.success(t('list.actions.delete'));
       listQ.refetch();
     } catch {
@@ -158,21 +165,20 @@ export default function EmailTemplatesPage() {
                       <TableCell className="text-sm text-muted-foreground">{fmtDate(tpl.updated_at)}</TableCell>
                       <TableCell>
                         <div className="flex gap-2">
-                          <Button asChild type="button" variant="outline" size="sm">
-                            <Link href={`/admin/email-templates/${tpl.id}`}>
+                          <Button type="button" variant="outline" size="sm" onClick={() => { setTemplateDirty(false); setSelectedTemplate({ id: tpl.id, key: tpl.template_key }); }}>
                               <Pencil className="mr-1.5 size-3.5" />
                               {t('list.actions.edit')}
-                            </Link>
                           </Button>
+                          {pendingDeleteId === tpl.id && <Button type="button" variant="ghost" size="sm" onClick={() => setPendingDeleteId(null)}>Vazgeç</Button>}
                           <Button
                             type="button"
                             variant="outline"
                             size="sm"
                             disabled={deleteState.isLoading}
-                            onClick={() => onDelete(tpl.id, tpl.template_key)}
+                            onClick={() => pendingDeleteId === tpl.id ? void onDelete(tpl.id, tpl.template_key) : setPendingDeleteId(tpl.id)}
                           >
                             <Trash2 className="mr-1.5 size-3.5" />
-                            {t('list.actions.delete')}
+                            {pendingDeleteId === tpl.id ? 'Evet, sil' : t('list.actions.delete')}
                           </Button>
                         </div>
                       </TableCell>
@@ -184,6 +190,10 @@ export default function EmailTemplatesPage() {
           </Table>
         </CardContent>
       </Card>
+      <AdminDetailDrawer open={!!selectedTemplate} onOpenChange={open => { if (!open) closeTemplate(); }} title={selectedTemplate?.key ?? 'E-posta şablonu'} description={selectedTemplate?.id} eyebrow="Şablon detayı" className="sm:max-w-[760px]">
+        {closeRequested && <div className="mb-4 rounded-lg border border-destructive/40 p-4 text-sm"><p>Kaydedilmemiş değişiklikler var. Kapatılsın mı?</p><div className="mt-3 flex gap-2"><Button variant="outline" onClick={() => setCloseRequested(false)}>Düzenlemeye devam et</Button><Button variant="destructive" onClick={discardTemplate}>Kaydetmeden kapat</Button></div></div>}
+        {selectedTemplate && <EmailTemplateDetailClient id={selectedTemplate.id} onClose={closeTemplate} onSaved={discardTemplate} onDirtyChange={setTemplateDirty} />}
+      </AdminDetailDrawer>
     </div>
   );
 }

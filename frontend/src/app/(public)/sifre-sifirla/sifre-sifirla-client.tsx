@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "@/components/Wordmark";
 
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -69,13 +70,7 @@ function SifreSifirlaForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Input
-        label="Sıfırlama Token'ı"
-        value={token}
-        onChange={(e) => setToken(e.target.value)}
-        placeholder="Token'ı buraya yapıştırın"
-        required
-      />
+      {!token && <p role="alert" className="text-sm text-danger">Sıfırlama bağlantısı eksik. E-postandaki bağlantıyı aç veya yeni bağlantı iste.</p>}
       <Input
         label="Yeni Şifre"
         type="password"
@@ -106,7 +101,7 @@ export default function SifreSifirlaClient() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <Link href="/" className="text-2xl font-extrabold text-foreground tracking-tight">
-            paket<span className="text-brand">jet</span>
+            <Wordmark accentClassName="text-brand" />
           </Link>
           <h1 className="text-xl font-bold text-foreground mt-4">Şifre Sıfırla</h1>
           <p className="text-sm text-muted mt-1">

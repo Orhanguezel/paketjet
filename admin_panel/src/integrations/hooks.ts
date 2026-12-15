@@ -64,6 +64,7 @@ export {
 
 export {
   useGetDashboardSummaryAdminQuery,
+  useGetDashboardActivityAdminQuery,
 } from '@/integrations/endpoints/admin/dashboard-admin-endpoints';
 
 export {
@@ -187,4 +188,10 @@ export {
 
 export {
   useListIlanPurchasesAdminQuery,
+  useGrantPurchaseCreditRemedyMutation,
 } from '@/integrations/endpoints/admin/purchases-admin-endpoints';
+export {usePaymentAvailabilityQuery,useListPaymentOperationsQuery,usePaymentOperationQuery,useAddPaymentNoteMutation,useApproveBankTransferMutation,useRejectBankTransferMutation,useRefundPaymentMutation,useSyncPaymentRefundMutation,useShopierStatusQuery,useUpdateShopierSettingsMutation,useTestShopierConnectionMutation,useRebuildShopierWebhooksMutation,useCreditAccountsQuery,useAdjustCreditsMutation,useCommerceSummaryQuery} from '@/integrations/endpoints/admin/commerce-endpoints';
+export {useManagedRecordQuery,useManagedContentQuery,useSaveManagedContentMutation,useDeleteManagedContentMutation} from '@/integrations/endpoints/admin/content-management-endpoints';
+
+export {useContentRevisionsQuery,useListingHistoryQuery} from './endpoints/admin/content-management-endpoints';
+export { useListIdentityDocumentsQuery, useReviewIdentityDocumentMutation } from '@/integrations/endpoints/admin/identity-admin-endpoints';

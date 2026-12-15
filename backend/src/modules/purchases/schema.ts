@@ -28,9 +28,10 @@ export interface PurchaseDeclaration {
   estimated_value: number;
   estimated_value_currency?: string;
   content_declared: true;
+  terms_accepted: true;
 }
 
-/** ilan_purchases — lead-reveal satın alma (UNIQUE(ilan_id) → tek alıcı) */
+/** ilan_purchases — her alıcı için ayrı iletişim erişimi */
 export const ilanPurchases = mysqlTable(
   "ilan_purchases",
   {
@@ -56,7 +57,7 @@ export const ilanPurchases = mysqlTable(
     updated_at: datetime("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`).$onUpdateFn(() => new Date()),
   },
   (t) => [
-    uniqueIndex("uniq_ilan_purchase").on(t.ilan_id),
+    index("ilan_purchases_listing_buyer_idx").on(t.ilan_id, t.buyer_id),
     index("ilan_purchases_buyer_idx").on(t.buyer_id),
     index("ilan_purchases_seller_idx").on(t.seller_id),
     foreignKey({ columns: [t.ilan_id], foreignColumns: [ilanlar.id], name: "fk_ilanpur_ilan" }).onDelete("restrict").onUpdate("cascade"),
@@ -88,7 +89,7 @@ export const creditLedger = mysqlTable(
     id: char("id", { length: 36 }).primaryKey().notNull(),
     user_id: char("user_id", { length: 36 }).notNull(),
     delta: int("delta").notNull(),
-    reason: varchar("reason", { length: 40 }).notNull(), // package_purchase | reveal_spend | admin_grant | refund
+    reason: varchar("reason", { length: 40 }).notNull(), // package_purchase | reveal_spend | admin_grant | refund | payment_refund
     ref_id: char("ref_id", { length: 36 }),
     balance_after: int("balance_after").notNull(),
     created_at: datetime("created_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),

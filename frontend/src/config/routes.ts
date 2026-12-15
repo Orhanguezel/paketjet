@@ -5,6 +5,8 @@
 
 export const ROUTES = {
   home: "/",
+  shareImage: "/opengraph-image",
+  internal: {uiPreview:"/ui-preview"},
 
   auth: {
     login:    "/giris",
@@ -28,11 +30,14 @@ export const ROUTES = {
     odemeSonuc:    "/panel/ilan-alma-hakki/odeme-sonuc",
     tasiyici:      "/panel/tasiyici",
     ilanlarim:     "/panel/ilanlarim",
+    editIlan: (id: string) => `/panel/tasiyici/ilanlar/${encodeURIComponent(id)}/duzenle`,
     satinAldiklarim: "/panel/satin-aldiklarim",
     ilanAlmaHakki: "/panel/ilan-alma-hakki",
     cuzdan:        "/panel/ilan-alma-hakki",
     bildirimler:   "/panel/bildirimler",
     profil:        "/panel/profil",
+    degerlendirmelerim: '/panel/degerlendirmelerim',
+    gelistirici:   "/panel/gelistirici",
 
   },
 
@@ -54,7 +59,11 @@ export const ROUTES = {
     kvkk: "/kvkk",
     kullanim: "/kullanim-kosullari",
     tasimaKurallari: "/tasima-kurallari",
+    mesafeliSatis: "/mesafeli-satis-sozlesmesi",
+    iptalIade: "/iptal-ve-iade-kosullari",
+    gelistiriciler: "/gelistiriciler",
     blog: "/blog",
     rota: (slug: string) => `/rota/${slug}`,
+    uye: (id: string) => `/uyeler/${encodeURIComponent(id)}`,
   },
 } as const;

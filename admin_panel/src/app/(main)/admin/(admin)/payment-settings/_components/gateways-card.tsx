@@ -1,225 +1,119 @@
 'use client';
-
-import * as React from 'react';
+import { useId, useState } from 'react';
 import { toast } from 'sonner';
-
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-
 import {
-  defaultIyzicoSettings,
-  defaultPayTRSettings,
-  IYZICO_SANDBOX_URL,
-  IYZICO_PRODUCTION_URL,
-  type IyzicoSettings,
-  type PayTRSettings,
-} from '@/integrations/shared';
-import {
-  useListSiteSettingsAdminQuery,
-  useBulkUpsertSiteSettingsAdminMutation,
+  useRebuildShopierWebhooksMutation,
+  useShopierStatusQuery,
+  useTestShopierConnectionMutation,
+  useUpdateShopierSettingsMutation,
 } from '@/integrations/hooks';
-import { useAdminT } from '@/app/(main)/admin/_components/common/use-admin-t';
+import type { ShopierSource, ShopierTest } from '@/integrations/shared';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { AdminConfirmDrawer } from '@/components/admin/admin-confirm-drawer';
 
-function parseSettingValue(value: string): string {
-  try {
-    return JSON.parse(value);
-  } catch {
-    return value;
-  }
-}
-
-function parseBoolSetting(value: string): boolean {
-  try {
-    const v = JSON.parse(value);
-    return v === true || v === 'true' || v === '1';
-  } catch {
-    return false;
-  }
-}
+const SOURCE: Record<string, string> = { panel: 'panelden', server: 'sunucu ayarından' };
+const sourceText = (s: ShopierSource | 'panel' | 'server') => (s ? SOURCE[s] : 'tanımlı değil');
+const errorText = (e: unknown) => {
+  const code = (e as { data?: { error?: { message?: string } } }).data?.error?.message;
+  return code === 'shopier_pat_rejected' ? 'Shopier bu anahtarı reddetti. Panelden yeni anahtar oluşturup tekrar deneyin.'
+    : code === 'shopier_pat_unverified' ? "Anahtar doğrulanamadı; Shopier'e ulaşılamadı. Biraz sonra tekrar deneyin."
+    : code === 'validation_error' ? 'Girilen değer geçersiz.' : 'İşlem tamamlanamadı.';
+};
 
 export default function GatewaysCard() {
-  const t = useAdminT('admin.payment-settings.gateways');
+  const id = useId();
+  const status = useShopierStatusQuery();
+  const [update, updating] = useUpdateShopierSettingsMutation();
+  const [testConn, testing] = useTestShopierConnectionMutation();
+  const [rebuild, rebuilding] = useRebuildShopierWebhooksMutation();
+  const [pat, setPat] = useState(''), [image, setImage] = useState<string | null>(null), [test, setTest] = useState<ShopierTest | null>(null);
+  const [pendingAction, setPendingAction] = useState<'delete-pat' | 'rebuild-webhooks' | null>(null);
+  const s = status.data;
+  if (status.isError) return <Card><CardContent className="pt-6"><p role="alert">Shopier ayarları alınamadı. <Button variant="outline" onClick={() => status.refetch()}>Tekrar dene</Button></p></CardContent></Card>;
+  if (!s) return <Card><CardContent className="pt-6"><output>Yükleniyor…</output></CardContent></Card>;
 
-  const settingsQ = useListSiteSettingsAdminQuery(undefined);
-  const [bulkUpsert, bulkState] = useBulkUpsertSiteSettingsAdminMutation();
-
-  const [iyzico, setIyzico] = React.useState<IyzicoSettings>(defaultIyzicoSettings());
-  const [paytr, setPaytr] = React.useState<PayTRSettings>(defaultPayTRSettings());
-
-  // Hydrate from site_settings
-  React.useEffect(() => {
-    if (!settingsQ.data) return;
-    const settings = settingsQ.data as Array<{ key: string; value: string }>;
-    const get = (key: string) => settings.find((s) => s.key === key)?.value;
-
-    const iyzicoEnabled = get('integration.iyzico.enabled');
-    const iyzicoApiKey = get('integration.iyzico.api_key');
-    const iyzicoSecretKey = get('integration.iyzico.secret_key');
-    const iyzicoBaseUrl = get('integration.iyzico.base_url');
-
-    setIyzico({
-      enabled: iyzicoEnabled ? parseBoolSetting(iyzicoEnabled) : false,
-      api_key: iyzicoApiKey ? parseSettingValue(iyzicoApiKey) : '',
-      secret_key: iyzicoSecretKey ? parseSettingValue(iyzicoSecretKey) : '',
-      base_url: iyzicoBaseUrl ? parseSettingValue(iyzicoBaseUrl) : IYZICO_SANDBOX_URL,
-      test_mode: iyzicoBaseUrl ? parseSettingValue(iyzicoBaseUrl).includes('sandbox') : true,
-    });
-
-    const paytrEnabled = get('integration.paytr.enabled');
-    const paytrMerchantId = get('integration.paytr.merchant_id');
-    const paytrMerchantKey = get('integration.paytr.merchant_key');
-    const paytrMerchantSalt = get('integration.paytr.merchant_salt');
-
-    setPaytr({
-      enabled: paytrEnabled ? parseBoolSetting(paytrEnabled) : false,
-      merchant_id: paytrMerchantId ? parseSettingValue(paytrMerchantId) : '',
-      merchant_key: paytrMerchantKey ? parseSettingValue(paytrMerchantKey) : '',
-      merchant_salt: paytrMerchantSalt ? parseSettingValue(paytrMerchantSalt) : '',
-      test_mode: true,
-    });
-  }, [settingsQ.data]);
-
-  async function handleSave() {
-    try {
-      const items = [
-        { key: 'integration.iyzico.enabled', value: JSON.stringify(iyzico.enabled), locale: '*' },
-        { key: 'integration.iyzico.api_key', value: JSON.stringify(iyzico.api_key), locale: '*' },
-        { key: 'integration.iyzico.secret_key', value: JSON.stringify(iyzico.secret_key), locale: '*' },
-        { key: 'integration.iyzico.base_url', value: JSON.stringify(iyzico.test_mode ? IYZICO_SANDBOX_URL : IYZICO_PRODUCTION_URL), locale: '*' },
-        { key: 'integration.paytr.enabled', value: JSON.stringify(paytr.enabled), locale: '*' },
-        { key: 'integration.paytr.merchant_id', value: JSON.stringify(paytr.merchant_id), locale: '*' },
-        { key: 'integration.paytr.merchant_key', value: JSON.stringify(paytr.merchant_key), locale: '*' },
-        { key: 'integration.paytr.merchant_salt', value: JSON.stringify(paytr.merchant_salt), locale: '*' },
-      ];
-      await bulkUpsert({ items }).unwrap();
-      toast.success(t('saved'));
-    } catch {
-      toast.error(t('errorFallback'));
-    }
-  }
-
-  const busy = bulkState.isLoading;
+  const save = async (body: Parameters<typeof update>[0], ok: string) => {
+    try { await update(body).unwrap(); toast.success(ok); return true; } catch (e) { toast.error(errorText(e)); return false; }
+  };
+  const expires = s.pat.expires_at ? new Date(s.pat.expires_at) : null;
+  const expiringSoon = expires ? expires.getTime() - Date.now() < 30 * 86400000 : false;
 
   return (
     <div className="space-y-6">
-      {/* iyzico */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t('iyzico.title')}</CardTitle>
-          <CardDescription>{t('iyzico.description')}</CardDescription>
+          <CardTitle className="flex flex-wrap items-center gap-2">Kartla ödeme · Shopier <Badge variant={s.available ? 'default' : 'secondary'}>{s.available ? 'Açık' : 'Kapalı'}</Badge></CardTitle>
+          <CardDescription>Ödemeler Shopier güvenli ödeme sayfasında alınır; kart bilgisi bu sisteme gelmez. Her ödeme için Shopier'de vitrinde görünmeyen tek kullanımlık bir ürün açılır.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-3">
-            <Switch
-              checked={iyzico.enabled}
-              onCheckedChange={(v) => setIyzico({ ...iyzico, enabled: v })}
-            />
-            <Label>{t('iyzico.enabledLabel')}</Label>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>{t('iyzico.apiKeyLabel')}</Label>
-              <Input
-                value={iyzico.api_key}
-                onChange={(e) => setIyzico({ ...iyzico, api_key: e.target.value })}
-                placeholder={t('iyzico.apiKeyPlaceholder')}
-              />
+          <div className="flex items-start justify-between gap-4 rounded-md border p-4">
+            <div>
+              <label htmlFor={`${id}-enabled`} className="font-medium">Sitede kartla ödemeyi aç</label>
+              <p className="text-sm text-muted-foreground">Kapatınca yeni kart ödemesi başlatılamaz; devam eden ödemeler ve iadeler etkilenmez. Ayar {sourceText(s.card_enabled_source)} geliyor.</p>
+              {s.card_enabled && !s.configured && <p role="alert" className="mt-2 text-sm text-destructive">Açık ama yapılandırma eksik (anahtar, webhook veya ürün görseli); ödeme başlatılamaz.</p>}
             </div>
-            <div className="space-y-2">
-              <Label>{t('iyzico.secretKeyLabel')}</Label>
-              <Input
-                type="password"
-                value={iyzico.secret_key}
-                onChange={(e) => setIyzico({ ...iyzico, secret_key: e.target.value })}
-                placeholder={t('iyzico.secretKeyPlaceholder')}
-              />
-            </div>
+            <Switch id={`${id}-enabled`} checked={s.card_enabled} disabled={updating.isLoading} onCheckedChange={(v) => void save({ card_enabled: v }, v ? 'Kartla ödeme açıldı.' : 'Kartla ödeme kapatıldı.')} />
           </div>
-
-          <div className="flex items-center gap-3">
-            <Switch
-              checked={iyzico.test_mode}
-              onCheckedChange={(v) =>
-                setIyzico({
-                  ...iyzico,
-                  test_mode: v,
-                  base_url: v ? IYZICO_SANDBOX_URL : IYZICO_PRODUCTION_URL,
-                })
-              }
-            />
-            <Label>{t('iyzico.testModeLabel')}</Label>
-            <span className="text-xs text-muted-foreground">
-              ({iyzico.test_mode ? t('iyzico.sandboxUrl') : t('iyzico.productionUrl')})
-            </span>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" disabled={testing.isLoading} onClick={async () => { try { setTest(await testConn().unwrap()); } catch { setTest({ ok: false, error: 'request_failed' }); } }}>{testing.isLoading ? 'Test ediliyor…' : 'Bağlantıyı test et'}</Button>
+            <Button variant="outline" disabled={status.isFetching} onClick={() => status.refetch()}>Durumu yenile</Button>
           </div>
+          {test && (test.ok ? (
+            <output className="block space-y-2 rounded-md border p-4 text-sm">
+              <p>Bağlantı çalışıyor · Mağaza: <strong>{test.shop_name || '—'}</strong> {test.shop_url && <a className="underline" href={test.shop_url} target="_blank" rel="noopener noreferrer">{test.shop_url}</a>}</p>
+              <p>Bildirimler: {test.signing_ready ? 'üç bildirim kurulu ve imza anahtarları tanımlı.' : `eksik — ${test.missing_events.length ? test.missing_events.join(', ') : 'imza anahtarları'}. Aşağıdan yeniden kurun.`}</p>
+            </output>
+          ) : <p role="alert" className="text-sm text-destructive">Bağlantı kurulamadı ({test.error}). Anahtarı kontrol edin.</p>)}
         </CardContent>
       </Card>
 
-      {/* PayTR */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t('paytr.title')}</CardTitle>
-          <CardDescription>{t('paytr.description')}</CardDescription>
-        </CardHeader>
+        <CardHeader><CardTitle>API bağlantısı</CardTitle><CardDescription>Shopier paneli → Hesap Yönetimi → Kişisel Erişim Anahtarı. Anahtar kaydedilmeden önce Shopier'de doğrulanır, şifreli saklanır ve bu ekranda bir daha gösterilmez.</CardDescription></CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-3">
-            <Switch
-              checked={paytr.enabled}
-              onCheckedChange={(v) => setPaytr({ ...paytr, enabled: v })}
-            />
-            <Label>{t('paytr.enabledLabel')}</Label>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>{t('paytr.merchantIdLabel')}</Label>
-              <Input
-                value={paytr.merchant_id}
-                onChange={(e) => setPaytr({ ...paytr, merchant_id: e.target.value })}
-                placeholder={t('paytr.merchantIdPlaceholder')}
-              />
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt className="text-muted-foreground">Erişim anahtarı</dt>
+            <dd>{s.pat.set ? <>Tanımlı · …{s.pat.last4} · {sourceText(s.pat.source)}{expires && <span className={expiringSoon ? 'text-destructive' : ''}> · bitiş {expires.toLocaleDateString('tr-TR')}</span>}</> : <span className="text-destructive">Tanımlı değil</span>}</dd>
+            {!!s.pat.scopes?.length && <><dt className="text-muted-foreground">Yetkiler</dt><dd className="break-words">{s.pat.scopes.join(', ')}</dd></>}
+          </dl>
+          <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (await save({ pat: pat.trim() }, 'Anahtar doğrulandı ve kaydedildi.')) setPat(''); }}>
+            <label htmlFor={`${id}-pat`} className="text-sm font-medium">{s.pat.set ? 'Anahtarı değiştir' : 'Anahtar ekle'}</label>
+            <Input id={`${id}-pat`} type="password" autoComplete="off" spellCheck={false} placeholder="eyJ…" value={pat} onChange={(e) => setPat(e.target.value)} />
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={!pat.trim() || updating.isLoading}>Doğrula ve kaydet</Button>
+              {s.pat.source === 'panel' && <Button type="button" variant="ghost" disabled={updating.isLoading} onClick={() => setPendingAction('delete-pat')}>Paneldeki anahtarı sil</Button>}
             </div>
-            <div className="space-y-2">
-              <Label>{t('paytr.merchantKeyLabel')}</Label>
-              <Input
-                type="password"
-                value={paytr.merchant_key}
-                onChange={(e) => setPaytr({ ...paytr, merchant_key: e.target.value })}
-                placeholder={t('paytr.merchantKeyPlaceholder')}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2 sm:max-w-xs">
-            <Label>{t('paytr.merchantSaltLabel')}</Label>
-            <Input
-              type="password"
-              value={paytr.merchant_salt}
-              onChange={(e) => setPaytr({ ...paytr, merchant_salt: e.target.value })}
-              placeholder={t('paytr.merchantSaltPlaceholder')}
-            />
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Switch
-              checked={paytr.test_mode}
-              onCheckedChange={(v) => setPaytr({ ...paytr, test_mode: v })}
-            />
-            <Label>{t('paytr.testModeLabel')}</Label>
-          </div>
+          </form>
         </CardContent>
       </Card>
 
-      <Separator />
+      <Card>
+        <CardHeader><CardTitle>Ödeme bildirimleri (webhook)</CardTitle><CardDescription>Shopier ödeme ve iade olaylarını bu adrese imzalı olarak bildirir: <code className="break-all">{s.webhook.url}</code></CardDescription></CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm">İmza anahtarı: {s.webhook.count}/{s.webhook.expected} · {sourceText(s.webhook.source)}</p>
+          <p className="text-sm text-muted-foreground">Anahtar değiştirdiyseniz veya test eksik bildirim gösteriyorsa yeniden kurun. Bu siteye ait abonelikler silinip yeniden oluşturulur; birkaç saniyelik aralıkta gelen bildirim kaçarsa ödeme sonuç sayfası durumu Shopier'den kendisi sorgular.</p>
+          <Button variant="outline" disabled={rebuilding.isLoading || !s.pat.set} onClick={() => setPendingAction('rebuild-webhooks')}>{rebuilding.isLoading ? 'Kuruluyor…' : 'Bildirimleri yeniden kur'}</Button>
+        </CardContent>
+      </Card>
 
-      <Button onClick={handleSave} disabled={busy}>
-        {t('saveButton')}
-      </Button>
+      <Card>
+        <CardHeader><CardTitle>Ödeme sayfası görseli</CardTitle><CardDescription>Shopier ödeme sayfasında ürün görseli olarak görünür. Herkese açık https jpg/png adresi.</CardDescription></CardHeader>
+        <CardContent>
+          <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (await save({ product_image_url: (image ?? '').trim() || null }, 'Görsel kaydedildi.')) setImage(null); }}>
+            <label htmlFor={`${id}-image`} className="text-sm font-medium">Görsel adresi ({sourceText(s.product_image.source)})</label>
+            <div className="flex flex-wrap items-center gap-3">
+              {/* biome-ignore lint/performance/noImgElement: harici Shopier gorsel adresi onizlemesi */}
+              {s.product_image.url && <img src={s.product_image.url} alt="" className="size-12 rounded border object-contain" />}
+              <Input id={`${id}-image`} type="url" className="min-w-64 flex-1" value={image ?? s.product_image.url ?? ''} onChange={(e) => setImage(e.target.value)} />
+              <Button type="submit" variant="outline" disabled={image === null || updating.isLoading}>Kaydet</Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+      <AdminConfirmDrawer open={!!pendingAction} onOpenChange={open => { if (!open) setPendingAction(null); }} title={pendingAction === 'delete-pat' ? 'Paneldeki anahtarı sil' : 'Bildirimleri yeniden kur'} description={pendingAction === 'delete-pat' ? 'Paneldeki anahtar silinsin mi? Sunucu ayarında anahtar varsa o kullanılır.' : 'Bildirim abonelikleri yeniden kurulsun mu?'} busy={updating.isLoading || rebuilding.isLoading} onConfirm={async () => { if (pendingAction === 'delete-pat') { if (await save({ pat: null }, 'Paneldeki anahtar silindi.')) setPendingAction(null); } else if (pendingAction === 'rebuild-webhooks') { try { await rebuild().unwrap(); toast.success('Bildirimler yeniden kuruldu.'); setTest(null); setPendingAction(null); } catch { toast.error('Bildirimler kurulamadı. Anahtarı ve bağlantıyı kontrol edin.'); } } }} />
     </div>
   );
 }

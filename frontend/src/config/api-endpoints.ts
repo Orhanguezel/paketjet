@@ -5,9 +5,11 @@
  */
 
 export const API = {
+  locations: {search: "/api/locations/search"},
   auth: {
     login:    "/api/auth/token",
     google:   "/api/auth/google",
+    googleConfig: "/api/auth/google-config",
     register: "/api/auth/signup",
     logout:   "/api/auth/logout",
     me:       "/api/auth/user",
@@ -22,16 +24,20 @@ export const API = {
     detail: (id: string) => `/api/ilanlar/${id}`,
     buy:    (id: string) => `/api/ilanlar/${id}/satin-al`,
     pay:    (id: string) => `/api/ilanlar/${id}/satin-al/odeme`,
+    bankPay: (id: string) => `/api/ilanlar/${encodeURIComponent(id)}/satin-al/bank-transfer`,
+    access: (id: string) => `/api/ilanlar/${encodeURIComponent(id)}/access`,
     contact:(id: string) => `/api/ilanlar/${id}/iletisim`,
     status: (id: string) => `/api/ilanlar/${id}/status`,
     photos: (id: string) => `/api/ilanlar/${id}/photos`,
   },
 
+  payments: {availability: "/api/payments/availability", status: (ref: string) => `/api/payments/${encodeURIComponent(ref)}`, bankAvailability: "/api/payments/bank-transfer/availability", bankOrder: (ref: string) => `/api/payments/bank-transfer/${encodeURIComponent(ref)}`, bankReport: (ref: string) => `/api/payments/bank-transfer/${encodeURIComponent(ref)}/report`, shopierCheck: (ref: string) => `/api/payments/${encodeURIComponent(ref)}/shopier/check`},
   purchases: {
     mine: "/api/satin-aldiklarim",
     credits: "/api/ilan-alma-hakki",
     creditPackages: "/api/ilan-alma-hakki/paketler",
     buyCredits: "/api/ilan-alma-hakki/satin-al",
+    bankBuyCredits: "/api/ilan-alma-hakki/satin-al/bank-transfer",
   },
 
   bookings: {
@@ -63,6 +69,17 @@ export const API = {
     update: "/api/profiles/me",
   },
 
+  apiKeys: {
+    list:   "/api/me/api-keys",
+    revoke: (id: string) => `/api/me/api-keys/${encodeURIComponent(id)}`,
+  },
+
+  identity: {
+    me:    "/api/identity/me",
+    front: "/api/identity/me/front",
+    back:  "/api/identity/me/back",
+  },
+
   dashboard: {
     carrier:  "/api/dashboard/carrier",
     customer: "/api/dashboard/customer",
@@ -72,6 +89,9 @@ export const API = {
     create:         "/api/ratings",
     byBooking:      (bookingId: string) => `/api/ratings/booking/${bookingId}`,
     byCarrier:      (carrierId: string) => `/api/ratings/carrier/${carrierId}`,
+    member:         (memberId: string) => `/api/ratings/member/${memberId}`,
+    eligible:       '/api/ratings/eligible',
+    purchase:       (purchaseId: string) => `/api/ratings/purchase/${purchaseId}`,
   },
 
   siteSettings: {
@@ -82,6 +102,7 @@ export const API = {
   },
 
   storage: {
+    avatarUpload: "/api/storage/avatars/upload",
     assetByName: (folder: string, name: string) =>
       `/api/storage/assets/${encodeURIComponent(folder)}/${encodeURIComponent(name)}`,
   },

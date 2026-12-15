@@ -2,6 +2,8 @@ import { apiGet, apiPost, apiPatch, apiPut, apiDelete } from "@/lib/api-client";
 import { API } from "@/config/api-endpoints";
 import type {
   Ilan,
+  PublicIlan,
+  OwnerIlan,
   IlanListResponse,
   IlanSearchFilters,
   CreateIlanInput,
@@ -13,6 +15,8 @@ export function listIlans(filters?: IlanSearchFilters): Promise<IlanListResponse
   const params = new URLSearchParams();
   if (filters?.from_city) params.set("from_city", filters.from_city);
   if (filters?.to_city) params.set("to_city", filters.to_city);
+  if (filters?.from_province) params.set("from_province", filters.from_province);
+  if (filters?.to_province) params.set("to_province", filters.to_province);
   if (filters?.date) params.set("date", filters.date);
   if (filters?.vehicle_type) params.set("vehicle_type", filters.vehicle_type);
   if (filters?.page) params.set("page", String(filters.page));
@@ -22,8 +26,8 @@ export function listIlans(filters?: IlanSearchFilters): Promise<IlanListResponse
   return apiGet<IlanListResponse>(`${API.ilanlar.list}${qs ? `?${qs}` : ""}`);
 }
 
-export function getIlan(id: string): Promise<Ilan> {
-  return apiGet<Ilan>(API.ilanlar.detail(id));
+export function getIlan(id: string): Promise<PublicIlan> {
+  return apiGet<PublicIlan>(API.ilanlar.detail(id));
 }
 
 export function getMyIlans(): Promise<Ilan[]> {
@@ -44,4 +48,11 @@ export function updateIlanStatus(id: string, status: string): Promise<Ilan> {
 
 export function deleteIlan(id: string): Promise<{ ok: boolean }> {
   return apiDelete<{ ok: boolean }>(API.ilanlar.detail(id));
+}
+
+export async function getOwnedIlan(id:string):Promise<OwnerIlan> {
+  const rows=await getMyIlans();
+  const row=rows.find(x=>x.id===id);
+  if(!row)throw new Error('İlan bulunamadı veya düzenleme yetkin yok.');
+  return row;
 }

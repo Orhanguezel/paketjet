@@ -1,5 +1,9 @@
 export {
   CARRIERS_ADMIN_BASE,
+  type CarrierIdentity,
+  type CarrierIdentityStatus,
+  type AdminCarrierIdentityFilterValue,
+  normalizeCarrierIdentity,
   type CarrierDetail,
   type CarrierDetailBooking,
   type CarrierDetailBookingDto,
@@ -26,6 +30,7 @@ export {
 
 export {
   ADMIN_CARRIERS_ACTIVE_ILAN_OPTIONS,
+  ADMIN_CARRIERS_IDENTITY_OPTIONS,
   ADMIN_CARRIERS_ACTIVE_OPTIONS,
   ADMIN_CARRIERS_DEFAULT_FILTERS,
   ADMIN_CARRIERS_RECENT_LIMIT,
@@ -38,6 +43,10 @@ export {
   formatAdminCarrierMoney,
   formatAdminCarrierRating,
   getAdminCarrierDisplayName,
+  buildCarrierIdentityReviewItem,
+  getAdminCarrierIdentityBadgeVariant,
+  getAdminCarrierIdentityKey,
+  type AdminCarrierIdentityKey,
   getAdminCarrierStatusKey,
   getAdminCarrierWalletStatusKey,
 } from '@/integrations/shared/carriers-ui';
