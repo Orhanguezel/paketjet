@@ -83,6 +83,8 @@ export const env = {
   },
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "",
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ?? "",
+  GOOGLE_ANDROID_CLIENT_ID: process.env.GOOGLE_ANDROID_CLIENT_ID ?? "",
+  GOOGLE_IOS_CLIENT_ID: process.env.GOOGLE_IOS_CLIENT_ID ?? "",
 
   // Gorunen marka adi (e-posta, API belgesi, user-agent). Kodda marka yazmaz; yoksa notr metin.
   APP_NAME: (process.env.APP_NAME ?? "").trim(),

@@ -88,8 +88,10 @@ export async function signup(req: FastifyRequest, reply: FastifyReply) {
     setAccessCookie(reply, access);
     setRefreshCookie(reply, refresh);
 
+    if (req.url.startsWith('/api/auth/mobile/')) reply.header('Cache-Control', 'no-store');
     return reply.send({
       access_token: access,
+      ...(req.url.startsWith('/api/auth/mobile/') ? { refresh_token: refresh } : {}),
       token_type: 'bearer',
       user: { id, email, full_name: full_name ?? null, phone: phone ?? null, email_verified: 0, is_active: 1, role: assignedRole },
     });
@@ -114,8 +116,10 @@ export async function token(req: FastifyRequest, reply: FastifyReply) {
     setAccessCookie(reply, access);
     setRefreshCookie(reply, refresh);
 
+    if (req.url.startsWith('/api/auth/mobile/')) reply.header('Cache-Control', 'no-store');
     return reply.send({
       access_token: access,
+      ...(req.url.startsWith('/api/auth/mobile/') ? { refresh_token: refresh } : {}),
       token_type: 'bearer',
       user: { id: u.id, email: u.email, full_name: u.full_name ?? null, phone: u.phone ?? null, email_verified: u.email_verified, is_active: u.is_active, role },
     });

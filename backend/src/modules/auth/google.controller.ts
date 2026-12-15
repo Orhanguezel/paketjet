@@ -20,6 +20,7 @@ import { googleBody } from './validation';
 import { getSignupLegalConsentVersions } from './legal-consent';
 import { repoGetUserByEmail, repoCreateUser, repoGetUserById, repoAssignRole, repoEnsureProfileRow, repoUpdateLastSignIn } from './repository';
 import { type Role, issueTokens, setAccessCookie, setRefreshCookie } from './helpers';
+import { env } from '@/core/env';
 
 const clients = new Map<string, OAuth2Client>();
 const clientFor = (id: string) => {
@@ -55,17 +56,27 @@ export async function googleConfig(req: FastifyRequest, reply: FastifyReply) {
   }
 }
 
+export async function mobileGoogleConfig(req: FastifyRequest, reply: FastifyReply) {
+  try {
+    return reply.header('cache-control', 'no-store').send({
+      android: Boolean(env.GOOGLE_ANDROID_CLIENT_ID), ios: Boolean(env.GOOGLE_IOS_CLIENT_ID),
+    });
+  } catch (e) { return handleRouteError(reply, req, e, 'auth_mobile_google_config'); }
+}
+
 /** POST /auth/google */
 export async function googleAuth(req: FastifyRequest, reply: FastifyReply) {
   try {
     const parsed = googleBody.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: { message: 'invalid_body' } });
+    const mobile = req.url.startsWith('/api/auth/mobile/');
     const clientId = await googleClientId();
-    if (!clientId) return reply.status(503).send({ error: { message: 'google_oauth_not_configured' } });
+    const audience = mobile ? [clientId, env.GOOGLE_ANDROID_CLIENT_ID, env.GOOGLE_IOS_CLIENT_ID].filter(Boolean) : [clientId].filter(Boolean);
+    if (!audience.length) return reply.status(503).send({ error: { message: 'google_oauth_not_configured' } });
 
     let payload;
     try {
-      payload = (await clientFor(clientId).verifyIdToken({ idToken: parsed.data.id_token, audience: clientId })).getPayload();
+      payload = (await clientFor(audience[0]).verifyIdToken({ idToken: parsed.data.id_token, audience: mobile ? audience : audience[0] })).getPayload();
     } catch {
       return reply.status(401).send({ error: { message: 'invalid_google_token' } });
     }
@@ -115,7 +126,8 @@ export async function googleAuth(req: FastifyRequest, reply: FastifyReply) {
     const { access, refresh } = await issueTokens(req.server, u, role);
     setAccessCookie(reply, access);
     setRefreshCookie(reply, refresh);
-    return reply.send({ access_token: access, token_type: 'bearer', user: { id: u.id, email, full_name: u.full_name ?? name, role } });
+    if (mobile) reply.header('Cache-Control', 'no-store');
+    return reply.send({ access_token: access, ...(mobile ? { refresh_token: refresh } : {}), token_type: 'bearer', user: { id: u.id, email, full_name: u.full_name ?? name, role } });
   } catch (e) {
     return handleRouteError(reply, req, e, 'auth_google');
   }

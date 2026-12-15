@@ -575,6 +575,7 @@ export {
 
 export {
   ADMIN_USERS_ALL_ROLES,
+  type AdminCreateAdministratorBody,
   type AdminOkResponse,
   ADMIN_USERS_BASE,
   ADMIN_USERS_DEFAULT_LIMIT,
@@ -905,4 +906,13 @@ export {
 export * from '@/integrations/shared/commerce';
 export * from '@/integrations/shared/payment-display';
 export { IDENTITY_ADMIN_BASE, type IdentitySide, type IdentityStatus, type IdentityListItem } from '@/integrations/shared/identity';
+export {
+  ACCOUNT_DELETION_ADMIN_BASE,
+  ACCOUNT_DELETION_BLOCKER_LABELS,
+  ACCOUNT_DELETION_STATUS_LABELS,
+  type AccountDeletionBlockers,
+  type AccountDeletionItem,
+  type AccountDeletionReview,
+  type AccountDeletionStatus,
+} from '@/integrations/shared/account-deletion';
 export * from '@/integrations/shared/content-management';

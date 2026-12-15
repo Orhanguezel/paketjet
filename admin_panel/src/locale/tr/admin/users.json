@@ -40,6 +40,21 @@
       "next": "Sonraki"
     }
   },
+  "createAdministrator": {
+    "title": "Yeni Yönetici",
+    "description": "Oluşturulan hesap yönetim paneline erişebilir.",
+    "fullName": "Ad soyad",
+    "email": "E-posta",
+    "password": "Başlangıç şifresi",
+    "passwordHint": "Bu hesaba özel, en az 16 karakterli bir şifre kullanın.",
+    "cancel": "Vazgeç",
+    "submit": "Yönetici Oluştur",
+    "saving": "Oluşturuluyor…",
+    "success": "Yönetici hesabı oluşturuldu.",
+    "emailInUse": "Bu e-posta zaten kayıtlı. Mevcut kullanıcının detayından yönetici rolü verebilirsiniz.",
+    "invalidFields": "Ad soyad, e-posta ve şifreyi kontrol edin.",
+    "failed": "Yönetici hesabı oluşturulamadı. Tekrar deneyin."
+  },
   "detail": {
     "title": "Kullanıcı Detay",
     "unknownUser": "İsimsiz Kullanıcı",

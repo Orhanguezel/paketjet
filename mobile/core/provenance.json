@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "4946a53d0a5a32b6a0414f38bd7127dbd4185aa6",
+  "sourceFiles": {
+    "src/transport.ts": "8d3fca53548af57153a3cb08150ff020ee89a3f5db1c9d0b0ffb8f09a8d056a4"
+  },
+  "localChanges": "React Native AbortSignal compatibility and UTF-8 JSON response handling, validated on Android emulator",
+  "files": {
+    "src/transport.ts": "161cd862f4287e6422a4ffc53fe906afe15a4366db4c52021ce505bf58474301",
+    "src/secretStore.ts": "4b4eb8b904f1f4822661d0c08df4d6f159a5f6a2a623c6c630c55ddd815b94bc",
+    "src/serialQueue.ts": "a6403a431970a34ab9c539c4f76e399a81e9740dba37ac4b297c8e086b73d381"
+  }
+}

@@ -108,7 +108,7 @@ export async function repoListMyPurchases(buyerId: string) {
     })
     .from(ilanPurchases)
     .leftJoin(ilanlar, eq(ilanPurchases.ilan_id, ilanlar.id))
-    .where(eq(ilanPurchases.buyer_id, buyerId))
+    .where(and(eq(ilanPurchases.buyer_id, buyerId), eq(ilanPurchases.status, 'completed')))
     .orderBy(desc(ilanPurchases.created_at));
 }
 

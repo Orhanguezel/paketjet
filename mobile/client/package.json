@@ -1,0 +1,22 @@
+{
+  "name": "@paketjet/mobile-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    ".": "./src/api.ts",
+    "./alternatives": "./src/alternatives.ts",
+    "./listing-form": "./src/listingForm.ts"
+  },
+  "dependencies": {
+    "@paketjet/mobile-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.15",
+    "typescript": "~5.9.2"
+  }
+}

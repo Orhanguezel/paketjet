@@ -1,0 +1,8 @@
+import { useCallback, useState } from 'react';
+import { useFocusEffect, router } from 'expo-router';
+import type { Purchase } from '@paketjet/mobile-client';
+import { api } from '../../src/api';
+import { useAuth } from '../../src/auth';
+import { Page, Title, Card, Body, Button, State } from '../../src/ui';
+
+export default function MyPurchases() { const { user } = useAuth(); const [items, setItems] = useState<Purchase[]>([]); const [loading, setLoading] = useState(false); const [error, setError] = useState(''); const load = useCallback(async () => { if (!user) return; setLoading(true); setError(''); try { setItems((await api.purchases()).data); } catch { setError('Satın aldıkların yüklenemedi.'); } finally { setLoading(false); } }, [user]); useFocusEffect(useCallback(() => { void load(); }, [load])); return <Page><Title subtitle="Erişim açtığın ilanlar">Satın aldıklarım</Title>{!user ? <><Body>Satın aldıklarını görmek için giriş yap.</Body><Button title="Giriş yap" onPress={() => router.push('/giris')} /></> : <><State loading={loading} error={error} retry={load} empty={!items.length ? 'Henüz erişim açtığın ilan yok.' : undefined} />{!loading && !error ? items.map(item => <Card key={item.id}><Body>{item.from_city} → {item.to_city}</Body><Body muted>{item.title || 'Taşıyıcı ilanı'}</Body><Body>{item.contact?.name || 'İletişim adı paylaşılmadı'}</Body>{item.contact?.phone ? <Body>{item.contact.phone}</Body> : null}{item.contact?.email ? <Body>{item.contact.email}</Body> : null}{item.contact?.address ? <Body>{item.contact.address}</Body> : null}<Button title="İlanı aç" secondary onPress={() => router.push({ pathname: '/ilan/[id]', params: { id: item.ilan_id } })} /></Card>) : null}</>}</Page>; }

@@ -68,6 +68,7 @@ export type {
 
 export {
   type AdminOkResponse,
+  type AdminCreateAdministratorBody,
   ADMIN_USERS_BASE,
   type AdminUserDto,
   type AdminUserListQueryParams,

@@ -20,6 +20,12 @@ export const adminUpdateUserBody = z
   })
   .strict();
 
+export const adminCreateAdministratorBody = z.object({
+  full_name: z.string().trim().min(2).max(100),
+  email: z.string().trim().toLowerCase().email().max(255),
+  password: z.string().min(16).max(200),
+}).strict();
+
 export const adminSetActiveBody = z.object({
   is_active: z.union([z.boolean(), z.number().int().min(0).max(1)]),
 });

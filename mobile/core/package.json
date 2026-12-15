@@ -1,0 +1,20 @@
+{
+  "name": "@paketjet/mobile-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test tests",
+    "typecheck": "tsc --noEmit",
+    "check:provenance": "node scripts/verify-provenance.mjs"
+  },
+  "exports": {
+    "./transport": "./src/transport.ts",
+    "./secret-store": "./src/secretStore.ts",
+    "./serial-queue": "./src/serialQueue.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.15",
+    "typescript": "~5.9.2"
+  }
+}

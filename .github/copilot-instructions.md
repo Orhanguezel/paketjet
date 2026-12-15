@@ -17,6 +17,7 @@ PaketJet: P2P kargo pazaryeri. Tasiyicilar ilan acar, musteriler kargo alani sat
 - Ingilizce degisken/fonksiyon isimleri
 - Console.log birakma
 - Unused import temizle
+- `frontend/` ve `mobile/` ayni `backend/` API ve is kurallarini paylasir. Web veya API degisikliginde mobil etkisini ayni gorevde denetle; ortak akis ise iki istemciyi birlikte guncelle ve `mobile/bun run check` calistir. Yalniz web etkisi varsa nedenini PR notuna yaz.
 
 ## Backend Kurallar
 

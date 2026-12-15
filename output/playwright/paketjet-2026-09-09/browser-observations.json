@@ -1,0 +1,92 @@
+{
+  "date_local": "2026-09-09",
+  "timezone": "Europe/Berlin",
+  "method": "Playwright CLI Chromium; anonim; giriş/form gönderimi/ödeme yok",
+  "viewports": [
+    [
+      1440,
+      1000
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "screenshots": [
+    "admin-login-desktop.png",
+    "detail-desktop.png",
+    "detail-mobile.png",
+    "home-desktop.png",
+    "home-mobile.png",
+    "list-desktop.png",
+    "list-mobile.png",
+    "login-mobile.png"
+  ],
+  "observations": [
+    {
+      "id": "UI-01",
+      "finding": "İlk ziyaret video splash ile örtülüyor; ilk snapshot ses/geç kontrolleri",
+      "source": "frontend/src/components/SplashLoader.tsx"
+    },
+    {
+      "id": "UI-02",
+      "finding": "Mobil header aksiyonları iki satır; genel nav gizli ve alternatif menü yok",
+      "evidence": "home-mobile.png"
+    },
+    {
+      "id": "UI-03",
+      "finding": "Mobil ilk görünümde arama alanları kapalı",
+      "evidence": "home-mobile.png"
+    },
+    {
+      "id": "UI-04",
+      "finding": "Mobil liste CTA rota metnini sıkıştırıyor",
+      "evidence": "list-mobile.png"
+    },
+    {
+      "id": "UI-05",
+      "finding": "Kaynaksız 1.200+, 48.000+, %98 istatistikleri görünür",
+      "evidence": "home-desktop.png"
+    },
+    {
+      "id": "UI-06",
+      "finding": "React #418 liste açılışında; ilk snapshot saat 01:29, son görsel 03:29. Timezone ilişkisi aday kök neden, henüz kesin değil",
+      "console_excerpt": "Error: Minified React error #418",
+      "source": "frontend/src/components/IlanCard.tsx"
+    },
+    {
+      "id": "UI-07",
+      "finding": "Ayrı admin girişinde de Hızlı giriş (test) görünür; kaynakta otomatik sabit kimlik bilgisi dolduruluyor; giriş denenmedi",
+      "evidence": "admin-login-desktop.png",
+      "source": "admin_panel/src/app/(main)/auth/_components/login-form.tsx"
+    },
+    {
+      "id": "UI-08",
+      "finding": "Mobil detayda erişim alanı ilk viewport altında; harita ilk masaüstü yakalamada yüklenmemiş, sonraki mobilde yüklenmiş",
+      "evidence": "detail-mobile.png"
+    },
+    {
+      "id": "UI-09",
+      "finding": "Ödeme sonuç UI query status parametresine güveniyor; backend sorgusu yok",
+      "source": "frontend/src/app/panel/ilan-alma-hakki/odeme-sonuc/page.tsx"
+    }
+  ],
+  "measurements": {
+    "home_mobile": {
+      "viewport": 390,
+      "document_scrollWidth": 390
+    },
+    "list_mobile": {
+      "viewport": 390,
+      "document_scrollWidth": 390,
+      "first_card_left": 16,
+      "first_card_right": 374
+    }
+  },
+  "limitations": [
+    "Yetkili kullanıcı/admin iç ekranlarının görsel incelemesi yapılmadı",
+    "Koyu tema ve diğer viewportlar yürütme aşamasında test edilecek",
+    "Screenshotlar anlık yüklenme durumunu gösterir",
+    "Yeni konsept veya uygulama üretilmedi"
+  ]
+}

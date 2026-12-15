@@ -59,3 +59,14 @@ jobs:
         working-directory: admin_panel
       - run: bun run test && bun run lint && NODE_ENV=production NEXT_PUBLIC_PANEL_API_URL=/api bun run build
         working-directory: admin_panel
+  mobile-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+        working-directory: mobile
+      - run: bun run check
+        working-directory: mobile

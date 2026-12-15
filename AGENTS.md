@@ -15,6 +15,7 @@ paketjet/
 ├── backend/        Fastify v5, Bun, MySQL 8 + Drizzle ORM    Port: 8078 (local) / 8083 (Docker)
 ├── frontend/       Next.js 15, React 19, Tailwind CSS v4      Port: 3000
 ├── admin_panel/    Next.js 15, Redux + RTK Query, Shadcn UI   Port: 3030
+├── mobile/         Expo / React Native (core, client, app)
 ├── doku/           Tasarim dokumanlari, plan
 ├── nginx/          SSL reverse proxy
 └── docker-compose.yml
@@ -83,6 +84,15 @@ modules/{feature}/
 - Radix UI + Shadcn UI bilesenler
 - Import'lar `@/integrations/shared` ve `@/integrations/hooks` barrel'larindan
 - Biome linter (ESLint degil)
+
+## Web ve Mobil Birlikte Gelistirme (Kati Kural)
+
+- Web (`frontend/`) ve mobil (`mobile/`) ayni PaketJet urununu ve `backend/` API'sini kullanir. Mobil icin ayri is kurali, ayri veritabani veya webi taklit eden ikinci backend kurma.
+- Webdeki bir ozellik, akis, fiyat, hak, ilan, profil, bildirim, odeme, kimlik, hukuk veya tasarim degisikliginde mobil etkisini **ayni gorevde** incele. Iki kanali ilgilendiriyorsa backend sozlesmesini, webi ve mobili birlikte guncelle; mobil isi sonraya birakma.
+- Backend endpoint veya response degisirse `frontend/src/config/api-endpoints.ts`, ilgili web modulunu ve `mobile/client/src/api.ts` ile ilgili mobil ekranlari birlikte kontrol et. Auth cookie/bearer tasimalari platforma ozgudur; yetki ve is kurali sunucuda ortak kalir.
+- Mobilde yerel gezinme, izinler ve magaza odemesi platform geregi farkli olabilir. Ekran/akis birebir degilse farki ve nedenini raporda acikca belirt; sessizce web ozelligini eksik birakma.
+- Her ortak degisiklikte backend ilgili testleri, web kontrolunu ve `cd mobile && bun run check` komutunu calistir. Gorunur degisiklikte web 390/320 px ve mobil cihaz/emulator akisini karsilastir. CI mobil kontrolunu gecse de gercek cihaz veya magaza kabulunu kanitlamaz.
+- Yalniz webi etkileyen bir degisiklikte mobilde niçin is gerekmedigini PR/teslim notunda bir cumleyle kaydet. Ortak degisiklikte iki tarafin dosya ve test kanitini kaydet.
 
 ## Mevcut 22 Backend Modul
 

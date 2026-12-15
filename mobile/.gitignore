@@ -1,0 +1,15 @@
+node_modules/
+app/android/
+app/ios/
+artifacts/*.apk
+artifacts/*.png
+.expo/
+dist/
+app/.expo-export-check/
+.env*
+!.env.example
+*.keystore
+*.p12
+*.mobileprovision
+GoogleService-Info.plist
+google-services.json

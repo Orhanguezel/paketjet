@@ -8,17 +8,28 @@ import { closeTestApp, getTestApp, randomEmail, registerUser } from "./setup";
 
 const mutableEnv = env as unknown as Record<string, string>;
 const original = mutableEnv.GOOGLE_CLIENT_ID;
+const originalAndroid = mutableEnv.GOOGLE_ANDROID_CLIENT_ID;
 let payload: Record<string, unknown> | null = null;
-const verify = spyOn(OAuth2Client.prototype, "verifyIdToken").mockImplementation((async (opts: { audience?: string }) => {
-  if (!payload || opts.audience !== "test-client.apps.googleusercontent.com") throw new Error("bad token");
+const verify = spyOn(OAuth2Client.prototype, "verifyIdToken").mockImplementation((async (opts: { audience?: string | string[] }) => {
+  if (!payload || !(Array.isArray(opts.audience) ? opts.audience.includes("test-client.apps.googleusercontent.com") : opts.audience === "test-client.apps.googleusercontent.com")) throw new Error("bad token");
   return { getPayload: () => payload };
 }) as never);
-afterAll(async () => { verify.mockRestore(); mutableEnv.GOOGLE_CLIENT_ID = original; await closeTestApp(); });
-beforeEach(() => { mutableEnv.GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com"; payload = null; });
+afterAll(async () => { verify.mockRestore(); mutableEnv.GOOGLE_CLIENT_ID = original; mutableEnv.GOOGLE_ANDROID_CLIENT_ID = originalAndroid; await closeTestApp(); });
+beforeEach(() => { mutableEnv.GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com"; mutableEnv.GOOGLE_ANDROID_CLIENT_ID = ''; payload = null; });
 
 const post = async (body: Record<string, unknown>) => (await getTestApp()).inject({ method: "POST", url: "/api/auth/google", payload: { id_token: "x".repeat(40), ...body } });
 
 describe("google login", () => {
+  it('mobile Google returns a refresh token only with a configured native audience', async () => {
+    const app = await getTestApp();
+    expect((await app.inject({ method: 'GET', url: '/api/auth/mobile/google-config' })).json().android).toBe(false);
+    mutableEnv.GOOGLE_ANDROID_CLIENT_ID = 'test-client.apps.googleusercontent.com';
+    payload = { email: randomEmail(), email_verified: true, name: 'Mobil Google' };
+    const mobile = await app.inject({ method: 'POST', url: '/api/auth/mobile/google', payload: { id_token: 'x'.repeat(40), rules_accepted: true, kvkk_explicit_consent: true } });
+    expect(mobile.statusCode).toBe(200);
+    expect(mobile.headers['cache-control']).toBe('no-store');
+    expect(mobile.json().refresh_token).toMatch(/^[0-9a-f-]{36}\.[0-9a-f-]{36}$/);
+  });
   it("is closed and hides the button without a client id", async () => {
     mutableEnv.GOOGLE_CLIENT_ID = "";
     const app = await getTestApp();

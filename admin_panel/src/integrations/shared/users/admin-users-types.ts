@@ -7,6 +7,12 @@ import type { UserRoleName } from '@/integrations/shared/users/users';
 
 export const ADMIN_USERS_BASE = '/admin/users';
 
+export type AdminCreateAdministratorBody = {
+  full_name: string;
+  email: string;
+  password: string;
+};
+
 /**
  * Backend rolleri:
  *   "admin" | "moderator" | "seller" | "user"

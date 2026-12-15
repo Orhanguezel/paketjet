@@ -76,6 +76,7 @@ export async function repoInvalidateIlanCache(id: string) {
   await repoDeleteCacheByPrefixes([
     `${PREFIX}:ilanlar:`,
     `public-v2:${PREFIX}:ilanlar:`,
+    `public-v3:${PREFIX}:ilanlar:`,
   ]);
 }
 
