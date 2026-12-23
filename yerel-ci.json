@@ -1,0 +1,20 @@
+{
+  "adimlar": [
+    {
+      "ad": "Sunucu derlemesi",
+      "komut": "cd backend && bun install --frozen-lockfile && bun run build"
+    },
+    {
+      "ad": "Site testleri ve derlemesi",
+      "komut": "cd frontend && bun install --frozen-lockfile && bun run test && bun run lint && NODE_ENV=production bun run build"
+    },
+    {
+      "ad": "Panel testleri ve derlemesi",
+      "komut": "cd admin_panel && bun install --frozen-lockfile && bun run test && bun run lint && NODE_ENV=production NEXT_PUBLIC_PANEL_API_URL=/api bun run build"
+    },
+    {
+      "ad": "Mobil denetimleri",
+      "komut": "cd mobile && bun install --frozen-lockfile && bun run check"
+    }
+  ]
+}

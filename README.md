@@ -94,7 +94,7 @@ cd admin_panel  && bun run test && bun run lint && bun run build
 cd mobile       && bun run check
 ```
 
-Backend testleri veritabanına bağlanır; veritabanı adı `paketjet_test_` ile başlamıyorsa test çalışmaz. Aynı kontroller `.github/workflows/quality.yml` ile her değişiklikte çalışır.
+Backend testleri veritabanına bağlanır; veritabanı adı `paketjet_test_` ile başlamıyorsa test çalışmaz. Veritabanı istemeyen kontroller `yerel-ci.json` ile her değişiklikte çalışır.
 
 ## Canlıya alma
 
