@@ -3,6 +3,8 @@ import { withSentryConfig } from "@sentry/nextjs";
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Ortak paket TypeScript kaynagidir; bun onu node_modules'a kopyalar, Next da orada yalniz bu listeyi derler.
+  transpilePackages: ["@paketjet/locations"],
   output: process.env.NODE_ENV === "production" ? "standalone" : undefined,
   compress: true,
   htmlLimitedBots: /.*/,
