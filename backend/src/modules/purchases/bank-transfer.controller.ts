@@ -8,7 +8,7 @@ import { repoPaymentByRef } from './session.repository';
 import { purchaseDeclarationSchema } from './validation';
 import { APP_NAME } from '@/core/brand';
 
-const refParam = z.object({ ref: z.string().uuid() });
+const refParam = z.object({ ref: z.string().guid() });
 const bankUnavailable = () => Object.assign(new Error('bank_transfer_unavailable'), { statusCode: 503 });
 const orderResponse = (ref: string, amount: number, policy: Awaited<ReturnType<typeof repoBankAvailability>>) => ({
   provider: policy.provider, mode: policy.mode, conversationId: ref, amount,

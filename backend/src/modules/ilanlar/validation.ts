@@ -1,6 +1,7 @@
 import { locationValueSchema } from "../locations/validation";
 // src/modules/ilanlar/validation.ts
 import { z } from "zod";
+import { patchOf } from "../_shared/patch-schema";
 
 const vehicleTypes = ["van", "truck", "motorcycle", "car", "other"] as const;
 const ilanStatuses = ["active", "pending_approval", "paused", "completed", "cancelled", "sold", "expired", "removed"] as const;
@@ -48,7 +49,7 @@ function validateDates(data: {departure_date?: string; arrival_date?: string | n
   if (data.departure_date && data.arrival_date && new Date(data.arrival_date) < new Date(data.departure_date)) ctx.addIssue({code: "custom", path: ["arrival_date"], message: "Varış hareketten önce olamaz"});
 }
 export const createIlanSchema = ilanFields.superRefine(validateDates);
-export const updateIlanSchema = ilanFields.partial().superRefine(validateDates);
+export const updateIlanSchema = patchOf(ilanFields).superRefine(validateDates);
 
 export const searchIlansSchema = z.object({
   from_province: z.string().trim().min(1).max(128).optional(),

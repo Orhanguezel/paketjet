@@ -6,7 +6,7 @@ import { getAuthUserId, handleRouteError } from '@/modules/_shared';
 import { destroyCloudinaryById, getCloudinaryConfig, uploadBufferAuto } from '@/modules/storage/cloudinary';
 import { repoAttachPhoto, repoGetPhotoCount, repoGetOwnerPhotos, repoOrderPhotos, repoRemovePhoto } from './photo.repository';
 
-const id = z.string().uuid();
+const id = z.string().guid();
 const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
 function matchesPhotoType(bytes: Buffer, mime: string) {
   if (mime === 'image/jpeg') return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;

@@ -14,7 +14,7 @@ export async function listMyIlansPage(req: FastifyRequest, reply: FastifyReply) 
 
 export async function getMyIlan(req: FastifyRequest, reply: FastifyReply) {
   try {
-    const id = z.string().uuid().parse((req.params as { id: string }).id);
+    const id = z.string().guid().parse((req.params as { id: string }).id);
     const listing = await repoGetIlanById(id);
     if (!listing || listing.user_id !== getAuthUserId(req)) return reply.code(404).send({ error: { message: 'listing_not_found' } });
     return reply.header('Cache-Control', 'private, no-store').send(listing);

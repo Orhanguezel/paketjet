@@ -15,7 +15,7 @@ export const carrierListQuerySchema = z.object({
 });
 
 export const carrierDetailParamsSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
 });
 
 export type CarrierListQuery = z.infer<typeof carrierListQuerySchema>;

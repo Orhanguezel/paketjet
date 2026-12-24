@@ -1,5 +1,6 @@
 // src/modules/subscription/validation.ts
 import { z } from "zod";
+import { patchOf } from "../_shared/patch-schema";
 
 export const createPlanSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -13,10 +14,10 @@ export const createPlanSchema = z.object({
   is_active: z.number().int().min(0).max(1).default(1),
 });
 
-export const updatePlanSchema = createPlanSchema.partial();
+export const updatePlanSchema = patchOf(createPlanSchema);
 
 export const purchasePlanSchema = z.object({
-  plan_id: z.string().uuid(),
+  plan_id: z.string().guid(),
 });
 
 export type CreatePlanInput = z.infer<typeof createPlanSchema>;

@@ -41,18 +41,18 @@ export const seoSchema = z
     title_template: nonEmpty,
     description: z.string().trim().optional(),
 
-    open_graph: seoOpenGraphSchema.default({
+    open_graph: seoOpenGraphSchema.prefault({
       type: 'website',
       images: ['/img/og-default.jpg'],
     }),
 
-    twitter: seoTwitterSchema.default({
+    twitter: seoTwitterSchema.prefault({
       card: 'summary_large_image',
       site: '',
       creator: '',
     }),
 
-    robots: seoRobotsSchema.default({
+    robots: seoRobotsSchema.prefault({
       noindex: false,
       index: true,
       follow: true,

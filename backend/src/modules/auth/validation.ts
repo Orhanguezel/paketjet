@@ -7,8 +7,8 @@ export const signupBody = z.object({
   // Top-level opsiyonel alanlar:
   full_name: z.string().trim().min(2).max(100).optional(),
   phone: z.string().trim().min(6).max(50).optional(),
-  rules_accepted: z.literal(true, { errorMap: () => ({ message: 'rules_accepted_required' }) }),
-  kvkk_explicit_consent: z.literal(true, { errorMap: () => ({ message: 'kvkk_consent_required' }) }),
+  rules_accepted: z.literal(true, { error: () => ({ message: 'rules_accepted_required' }) }),
+  kvkk_explicit_consent: z.literal(true, { error: () => ({ message: 'kvkk_consent_required' }) }),
 
   // Supabase benzeri payload uyumu (backward compat):
   options: z

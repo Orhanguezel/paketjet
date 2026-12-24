@@ -15,6 +15,10 @@
     {
       "ad": "Mobil denetimleri",
       "komut": "cd mobile && bun install --frozen-lockfile && bun run check"
+    },
+    {
+      "ad": "Bağımlılık açıkları",
+      "komut": "(cd admin_panel && bun audit --audit-level=high) && (cd backend && bun audit --audit-level=high) && (cd frontend && bun audit --audit-level=high)"
     }
   ]
 }
